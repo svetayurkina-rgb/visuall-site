@@ -124,7 +124,7 @@ function makePosts(P,goal,gx){
   }
   const ttl=((gx&&goal!=='review')?gx:cap(svc())).slice(0,40);
   const pu=posterUrl({title:ttl,sub:S().gains[0],prices:price()?cap(svc())+' — '+price():'',contact:P.ct.trim()});
-  return {kind:'post', title:'Пост для соцсетей', variants:v, posterUrl:pu, text:v.map(([t,x])=>'### '+t+'\n\n'+x).join('\n\n---\n\n')};
+  return {kind:'post', title:'Пост для соцсетей', variants:v, posterUrl:pu, text:v.map(([t,x])=>'— '+t+' —\n\n'+x).join('\n\n············\n\n')};
 }
 function makePlan(P,freq){
   freq=freq||3; const {S,svc,price,ct,W,nm,priceLine,cap,low,shuf}=ctx(P);
@@ -159,7 +159,7 @@ function makePromo(P,mechKey,offer,until){
   const st=cap(off)+'\n'+cap(svc())+till+'\nЖмите «ответить» → '+ct();
   const heads=[cap(off),cap(svc()),M.n];
   const pu=posterUrl({title:heads[0],sub:post.split('\n')[0].slice(0,46),prices:price()?cap(svc())+' — '+price():'',contact:P.ct.trim()});
-  const text='### Пост\n\n'+post+'\n\n### Сторис\n\n'+st+'\n\n### Заголовки\n\n'+heads.join('\n')+'\n\n### Условия\n\n— '+M.h;
+  const text='— Пост —\n\n'+post+'\n\n— Сторис —\n\n'+st+'\n\n— Заголовки —\n\n'+heads.join('\n')+'\n\n— Условия —\n\n— '+M.h;
   return {kind:'promo', title:'Акция: '+M.n, text, posterUrl:pu, post, st};
 }
 function makeReplies(P){
@@ -170,7 +170,7 @@ function makeReplies(P){
     ['«Я подумаю»','Конечно, подумайте! '+W('Сохраню','Сохраним')+' для вас время до завтра. Вопросы — пишите.'],
     ['Попросить отзыв','Спасибо, что выбрали '+W('меня','нас')+'! Напишите, пожалуйста, пару слов о визите.']
   ];
-  return {kind:'replies', title:'Ответы клиентам', text:rows.map(([t,x])=>'### '+t+'\n\n'+x).join('\n\n---\n\n'), rows};
+  return {kind:'replies', title:'Ответы клиентам', text:rows.map(([t,x])=>'— '+t+' —\n\n'+x).join('\n\n············\n\n'), rows};
 }
 function makeAudit(answers){
   if(!answers||answers.length<QS.length){
