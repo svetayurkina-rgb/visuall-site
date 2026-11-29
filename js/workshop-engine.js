@@ -87,7 +87,11 @@ function saveProfile(P){try{localStorage.setItem('vw_profile',JSON.stringify(P))
 function ctx(P){
   const S=()=>SPH[P.s]||SPH.other;
   const svc=()=>P.svc.trim()||S().svc;
-  const price=()=>P.price.trim()||S().price;
+  const price=()=>{
+    let p=(P.price.trim()||S().price||'').trim();
+    if(p && /\d/.test(p) && !/[₽]/.test(p)) p=p.replace(/\s+$/,'')+' ₽';
+    return p;
+  };
   const ct=()=>P.ct.trim()||'[ваш @ник или телефон]';
   const W=(i,we)=>P.v==='we'?we:i;
   const nm=()=>P.name.trim();
@@ -102,9 +106,15 @@ function makePosts(P,goal,gx){
   const s=S(),pn=shuf(s.pains),ga=shuf(s.gains),tp=shuf(s.tips),c=shuf(ctaList()),tags=s.tags;
   const v=[]; gx=gx||''; goal=goal||'new';
   if(goal==='new'){
-    v.push(['Коротко',cap(pn[0])+'? Знакомо.\n\n'+W('Я делаю','Мы делаем')+' '+low(svc())+' так, чтобы '+low(ga[0])+'.\n'+priceLine()+'\n\n'+c[0]]);
+    v.push(['Коротко',cap(pn[0])+'? Знакомо.\n\n'+W('Я делаю','Мы делаем')+' '+low(svc())+'.\n'+cap(ga[0])+'.\n'+priceLine()+'\n\n'+c[0]]);
     v.push(['Подробно','3 причины, почему '+s.cl+' '+W('возвращаются ко мне','возвращаются к нам')+':\n\n✦ '+cap(ga[0])+'\n✦ '+cap(ga[1])+'\n✦ '+cap(ga[2])+'\n\n'+priceLine()+'\n'+c[1]+sign()+'\n\n'+tags]);
-    v.push(['По-дружески',W('Ко мне','К нам')+' часто приходят с одной фразой: «'+cap(pn[1])+'».\n\nЕсли это про вас — давайте исправим. '+cap(ga[1])+', а '+low(ga[3])+'.\n\n'+priceLine()+'\n'+c[2]]);
+    v.push(['По-дружески',W('Ко мне','К нам')+' часто приходят с одной фразой: «'+cap(pn[1])+'».\n\nЕсли это про вас — давайте исправим. '+cap(ga[1])+'. И ещё: '+low(ga[3])+'.\n\n'+priceLine()+'\n'+c[2]]);
+  } else if(goal==='stories'){
+    v.push(['Кадр 1',cap(svc())+'\n'+cap(ga[0])+'\n\n'+priceLine()]);
+    v.push(['Кадр 2',cap(pn[0])+'?\n\n'+W('Решаю','Решаем')+' это через '+low(svc())+'.\n'+cap(ga[1])+'.']);
+    v.push(['Кадр 3','Запись в директ →\n'+ct()+sign()]);
+    const pu=posterUrl({title:cap(svc()).slice(0,40),sub:ga[0],prices:price()?cap(svc())+' — '+price():'',contact:P.ct.trim()});
+    return {kind:'stories', title:'Текст для сторис', variants:v, posterUrl:pu, text:v.map(([t,x])=>'— '+t+' —\n\n'+x).join('\n\n············\n\n')};
   } else if(goal==='slots'){ const when=gx||'[впишите дни и время]';
     v.push(['Коротко','Освободилось время на этой неделе:\n'+when+'\n\n'+priceLine()+'\n'+c[0]]);
     v.push(['С выгодой','Окошко для вас.\n\n'+when+'\n\n'+cap(svc())+': '+low(ga[0])+'. '+priceLine()+'\nНапишите «окно» — '+W('забронирую','забронируем')+' время. '+ct()]);
@@ -196,6 +206,7 @@ function detectIntent(msg){
   if(/ответ|директ|дорог|подумаю|отзыв клиент/.test(t)) return {intent:'replies'};
   if(/провер|аудит|разбор реклам|что не так/.test(t)) return {intent:'audit'};
   if(/постер|дизайн|макет|studio/.test(t)) return {intent:'design'};
+  if(/сторис|stories|stor(y|ies)|9\s*[x×:]\s*16|вертикал/.test(t)) return {intent:'post', goal:'stories'};
   if(/свободн|окн[оа]|слот/.test(t)) return {intent:'post', goal:'slots'};
   if(/совет|полезн/.test(t)) return {intent:'post', goal:'tip'};
   if(/о себе|знаком/.test(t)) return {intent:'post', goal:'about'};

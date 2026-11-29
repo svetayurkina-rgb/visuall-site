@@ -98,7 +98,7 @@ button,textarea,input,select{font:inherit}
     <div class="chat-head">
       <div>
         <h1>Ассистент</h1>
-        <p>Настоящий Claude через API · артефакты · проекты · файлы</p>
+        <p>Claude API или офлайн-шаблоны · артефакты · проекты · файлы</p>
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
         <span class="mode" id="modeBadge">режим: …</span>
@@ -108,6 +108,7 @@ button,textarea,input,select{font:inherit}
     <div class="msgs" id="msgs"></div>
     <div class="chips" id="chips">
       <button type="button" data-q="Напиши пост для новых клиентов">Пост</button>
+      <button type="button" data-q="Текст для сторис">Сторис</button>
       <button type="button" data-q="Сделай контент-план на месяц">План</button>
       <button type="button" data-q="Акция «приведи друга» −15%">Акция</button>
       <button type="button" data-q="Ответы клиентам в директ">Ответы</button>
@@ -258,6 +259,7 @@ function replyFor(intent, art){
   if(intent.intent==='help'||intent.intent==='help_projects') return helpText();
   if(!art) return 'Не поняла задачу. Попробуйте: пост, план, акция, ответы, аудит или дизайн.';
   const map={post:'Готовый пост — в артефакте справа. Можно править, копировать или открыть Studio.',
+    stories:'Текст для сторис — справа, по кадрам. Можно править и открыть Studio.',
     plan:'Контент-план на 30 дней — в артефакте. Скачайте файлом и правьте под себя.',
     promo:'Акция собрана: пост, сторис, заголовки и условия — справа.',
     replies:'Заготовки ответов клиентам — в артефакте.',
@@ -270,14 +272,17 @@ function offlineSend(text){
   const p=proj();
   const intent=VW.detectIntent(text);
   let art=null;
+  const note=claudeReady===false
+    ? '\n\n(офлайн: шаблоны — Claude API пока без ключа)'
+    : '\n\n(офлайн-шаблоны — пока Claude API не подключён)';
   if(intent.intent==='help'||intent.intent==='help_projects'){
     p.messages.push({role:'bot',text:helpText()});
   } else {
     art=VW.run(P,intent,{});
     if(art) p.artifact=art;
-    p.messages.push({role:'bot',text:replyFor(intent,art)+'\n\n(офлайн-режим — Claude API пока не подключён)'});
+    p.messages.push({role:'bot',text:replyFor(intent,art)+note});
   }
-  setMode('offline', claudeReady===false?'нет ключа':'запасной');
+  setMode('offline', claudeReady===false?'нет ключа':'шаблоны');
 }
 
 async function callClaude(text, history){
@@ -343,10 +348,15 @@ async function send(text){
 (async()=>{
   try{
     const r=await fetch(API,{method:'GET'});
+    const ct=(r.headers.get('content-type')||'');
+    if(!ct.includes('application/json')){
+      claudeReady=null; setMode('offline','шаблоны'); return;
+    }
     const d=await r.json().catch(()=>({}));
-    if(d.claude){ claudeReady=true; setMode('claude'); }
-    else { claudeReady=false; setMode('offline','нет ключа'); }
-  }catch(e){ claudeReady=null; setMode('offline','сеть'); }
+    if(d.ok && d.claude){ claudeReady=true; setMode('claude'); }
+    else if(d.ok && d.claude===false){ claudeReady=false; setMode('offline','нет ключа'); }
+    else { claudeReady=null; setMode('offline','шаблоны'); }
+  }catch(e){ claudeReady=null; setMode('offline','шаблоны'); }
 })();
 
 $('#form').onsubmit=e=>{e.preventDefault(); send($('#input').value);};
