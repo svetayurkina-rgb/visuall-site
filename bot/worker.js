@@ -1082,6 +1082,107 @@ async function onMessage(env, m) {
   }
 }
 
+const ASSIST_CORS = {
+  "access-control-allow-origin": "*",
+  "access-control-allow-headers": "content-type",
+  "access-control-allow-methods": "GET, POST, OPTIONS",
+  "content-type": "application/json; charset=utf-8",
+};
+
+function assistJson(obj, status = 200) {
+  return new Response(JSON.stringify(obj), { status, headers: ASSIST_CORS });
+}
+
+async function assistantChat(req, env) {
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: ASSIST_CORS });
+  if (req.method === "GET") {
+    return assistJson({ ok: true, claude: !!env.ANTHROPIC_API_KEY, model: env.CLAUDE_MODEL || "claude-sonnet-4-5-20250929" });
+  }
+  if (req.method !== "POST") return assistJson({ ok: false, error: "method" }, 405);
+  if (!env.ANTHROPIC_API_KEY) return assistJson({ ok: false, error: "no_key", message: "Claude API ещё не подключен: добавьте секрет ANTHROPIC_API_KEY" }, 503);
+
+  let body;
+  try { body = await req.json(); } catch { return assistJson({ ok: false, error: "bad_json" }, 400); }
+  const message = String(body.message || "").trim().slice(0, 4000);
+  if (!message) return assistJson({ ok: false, error: "empty" }, 400);
+
+  const profile = body.profile && typeof body.profile === "object" ? body.profile : {};
+  const knowledge = String(body.knowledge || "").slice(0, 12000);
+  const history = Array.isArray(body.history) ? body.history.slice(-12) : [];
+
+  // простой лимит: 40 запросов / час с IP
+  const ip = req.headers.get("cf-connecting-ip") || "unknown";
+  const rk = "assist:" + ip + ":" + Math.floor(Date.now() / 3600000);
+  try {
+    const n = +(await env.KV.get(rk) || "0");
+    if (n >= 40) return assistJson({ ok: false, error: "rate", message: "Слишком много запросов. Попробуйте через час." }, 429);
+    await env.KV.put(rk, String(n + 1), { expirationTtl: 3700 });
+  } catch (e) { console.log("assist rate", e); }
+
+  const system = `Ты — ассистент VISUALL (Светлана Музыка): помогаешь мастерам и малому бизнесу с рекламой на русском.
+Пиши живо, коротко, по делу. Не выдумывай цены/факты клиента — бери из профиля и базы знаний; если не хватает — помечай [уточните].
+Профиль клиента: имя=${profile.name || "—"}, сфера=${profile.sphere || "—"}, услуга=${profile.svc || "—"}, цена=${profile.price || "—"}, контакт=${profile.ct || "—"}.
+База знаний проекта:\n${knowledge || "(пусто)"}
+
+Отвечай ТОЛЬКО валидным JSON без markdown-ограждений:
+{"reply":"короткий ответ в чат","artifact":{"title":"заголовок","kind":"post|plan|promo|replies|audit|design|doc|other","text":"полный текст артефакта"}|null,"posterHint":{"title":"","sub":"","prices":"","contact":""}|null}
+Если задача не про готовый текст — artifact=null.`;
+
+  const messages = [];
+  for (const h of history) {
+    const role = h.role === "user" ? "user" : "assistant";
+    const text = String(h.text || "").slice(0, 3000);
+    if (!text) continue;
+    messages.push({ role, content: text });
+  }
+  messages.push({ role: "user", content: message });
+
+  const model = env.CLAUDE_MODEL || "claude-sonnet-4-5-20250929";
+  const r = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "x-api-key": env.ANTHROPIC_API_KEY,
+      "anthropic-version": "2023-06-01",
+    },
+    body: JSON.stringify({ model, max_tokens: 2500, system, messages }),
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    console.log("anthropic", r.status, JSON.stringify(data).slice(0, 400));
+    return assistJson({ ok: false, error: "anthropic", status: r.status, message: "Claude временно недоступен" }, 502);
+  }
+  const raw = ((data.content || []).filter((c) => c.type === "text").map((c) => c.text).join("\n") || "").trim();
+  let parsed = null;
+  try {
+    const m = raw.match(/\{[\s\S]*\}/);
+    parsed = JSON.parse(m ? m[0] : raw);
+  } catch {
+    parsed = { reply: raw || "Готово.", artifact: raw ? { title: "Ответ Claude", kind: "doc", text: raw } : null, posterHint: null };
+  }
+  const artifact = parsed.artifact && parsed.artifact.text ? {
+    title: String(parsed.artifact.title || "Артефакт").slice(0, 120),
+    kind: String(parsed.artifact.kind || "other").slice(0, 32),
+    text: String(parsed.artifact.text).slice(0, 20000),
+  } : null;
+  let posterUrl = null;
+  if (parsed.posterHint && typeof parsed.posterHint === "object") {
+    const q = new URLSearchParams();
+    for (const k of ["title", "sub", "prices", "contact", "badge"]) {
+      if (parsed.posterHint[k]) q.set(k, String(parsed.posterHint[k]).slice(0, 80));
+    }
+    if ([...q.keys()].length) posterUrl = "poster.html?" + q.toString();
+  }
+  if (artifact && posterUrl) artifact.posterUrl = posterUrl;
+  return assistJson({
+    ok: true,
+    mode: "claude",
+    reply: String(parsed.reply || "Готово — смотрите артефакт.").slice(0, 4000),
+    artifact,
+    usage: data.usage || null,
+  });
+}
+
 export default {
   async scheduled(event, env, ctx) { try { await cronTick(env); } catch (e) { console.log("cron", e && e.stack || e); } },
   async fetch(req, env) {
@@ -1092,6 +1193,10 @@ export default {
       const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "content-type" };
       if (req.method === "POST") { try { await trackSite(req, env); } catch (e) { console.log("track", e && e.stack || e); } }
       return new Response("ok", { headers: cors });
+    }
+    if (url.pathname === "/assistant") {
+      try { return await assistantChat(req, env); }
+      catch (e) { console.log("assistant", e && e.stack || e); return assistJson({ ok: false, error: "server" }, 500); }
     }
     if (req.method === "GET") return new Response("VISUALL bot is running ✨");
     if (env.WEBHOOK_SECRET && req.headers.get("x-telegram-bot-api-secret-token") !== env.WEBHOOK_SECRET) return new Response("forbidden", { status: 403 });

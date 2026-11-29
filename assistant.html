@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ассистент VISUALL — чат, артефакты, проекты</title>
-<meta name="description" content="Функции как у Claude для вашего бизнеса: чат, артефакты, проекты с базой знаний и скачивание файлов. Без VPN — всё на сайте.">
+<meta name="description" content="Ассистент VISUALL на Claude API: чат, артефакты, проекты. Если ключ не подключён — работает офлайн.">
 <meta name="theme-color" content="#0b0a0d">
 <link rel="icon" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -43,6 +43,9 @@ button,textarea,input,select{font:inherit}
 .chat-head{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
 .chat-head h1{margin:0;font:500 22px/1.1 'Cormorant Garamond',serif}
 .chat-head p{margin:2px 0 0;color:var(--mut);font-size:12.5px}
+.mode{font-size:11px;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:5px 10px;white-space:nowrap}
+.mode.on{color:var(--ok);border-color:rgba(159,211,168,.45)}
+.msg.pending{opacity:.7;font-style:italic}
 .msgs{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:12px}
 .msg{max-width:min(640px,92%);padding:12px 14px;border-radius:16px;white-space:pre-wrap;line-height:1.55}
 .msg.bot{background:var(--panel2);border:1px solid var(--line);align-self:flex-start}
@@ -95,9 +98,12 @@ button,textarea,input,select{font:inherit}
     <div class="chat-head">
       <div>
         <h1>Ассистент</h1>
-        <p>Чат · артефакты · проекты · файлы — функции как у Claude, для вашей рекламы</p>
+        <p>Настоящий Claude через API · артефакты · проекты · файлы</p>
       </div>
-      <button class="btn" type="button" id="clearChat">Очистить чат</button>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
+        <span class="mode" id="modeBadge">режим: …</span>
+        <button class="btn" type="button" id="clearChat">Очистить чат</button>
+      </div>
     </div>
     <div class="msgs" id="msgs"></div>
     <div class="chips" id="chips">
@@ -173,7 +179,7 @@ function renderChat(){
     box.innerHTML=`<div class="msg bot"><span class="who">Ассистент</span>Привет! Я помогу с рекламой — как Claude: чат слева, готовый результат справа.\n\nНапишите задачу или нажмите подсказку ниже. Работает без VPN: тексты собираются на сайте из вашей ниши и профиля.</div>`;
     return;
   }
-  box.innerHTML=p.messages.map(m=>`<div class="msg ${m.role}"><span class="who">${m.role==='user'?'Вы':'Ассистент'}</span>${esc(m.text)}</div>`).join('');
+  box.innerHTML=p.messages.map(m=>`<div class="msg ${m.role}${m.pending?' pending':''}"><span class="who">${m.role==='user'?'Вы':'Ассистент'}</span>${esc(m.text)}</div>`).join('');
   box.scrollTop=box.scrollHeight;
 }
 function renderArtifact(){
@@ -230,8 +236,18 @@ $('#dlArt').onclick=()=>{
   a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1500); toast('Файл скачан');
 };
 
+const API='https://visuall-bot.svetayurkina.workers.dev/assistant';
+let claudeReady=null; // null unknown, true/false
+
+function setMode(kind, detail){
+  const el=$('#modeBadge');
+  if(kind==='claude'){ el.textContent='Claude API'; el.classList.add('on'); }
+  else if(kind==='offline'){ el.textContent='офлайн'+(detail?': '+detail:''); el.classList.remove('on'); }
+  else { el.textContent='режим: …'; el.classList.remove('on'); }
+}
+
 function helpText(){
-  return 'Я умею то же по смыслу, что Claude для вашей рекламы:\n\n• Чат — пишете задачу обычным языком\n• Артефакты — готовый текст справа, можно править\n• Проекты — несколько бизнесов и база знаний\n• Файлы — скачать результат .txt\n• Дизайн — открыть Studio с вашим текстом\n\nПримеры: «напиши пост», «контент-план», «акция −20%», «ответы в директ», «проверь рекламу».';
+  return 'Я работаю на Claude API (если ключ подключён) или офлайн-шаблонах.\n\n• Чат и артефакты\n• Проекты с базой знаний\n• Скачивание файлов\n• Studio для постера\n\nПримеры: «напиши пост», «контент-план», «акция −20%», «ответы в директ».';
 }
 function withKnowledge(reply){
   const k=(proj().knowledge||'').trim();
@@ -250,24 +266,88 @@ function replyFor(intent, art){
   return withKnowledge(map[art.kind]||'Готово — смотрите артефакт справа.');
 }
 
-function send(text){
-  text=(text||'').trim(); if(!text) return;
-  pullProfile();
+function offlineSend(text){
   const p=proj();
-  p.messages=p.messages||[];
-  p.messages.push({role:'user',text});
   const intent=VW.detectIntent(text);
   let art=null;
   if(intent.intent==='help'||intent.intent==='help_projects'){
     p.messages.push({role:'bot',text:helpText()});
   } else {
     art=VW.run(P,intent,{});
-    if(art){ p.artifact=art; }
-    p.messages.push({role:'bot',text:replyFor(intent,art)});
+    if(art) p.artifact=art;
+    p.messages.push({role:'bot',text:replyFor(intent,art)+'\n\n(офлайн-режим — Claude API пока не подключён)'});
+  }
+  setMode('offline', claudeReady===false?'нет ключа':'запасной');
+}
+
+async function callClaude(text, history){
+  const p=proj();
+  const r=await fetch(API,{
+    method:'POST',
+    headers:{'content-type':'application/json'},
+    body:JSON.stringify({
+      message:text,
+      knowledge:p.knowledge||'',
+      profile:{name:P.name,sphere:(VW.SPH[P.s]||{}).n,svc:P.svc,price:P.price,ct:P.ct},
+      history:history||[]
+    })
+  });
+  const data=await r.json().catch(()=>({}));
+  if(r.status===503 && data.error==='no_key'){ claudeReady=false; return null; }
+  if(!r.ok || !data.ok) throw new Error(data.message||data.error||('HTTP '+r.status));
+  claudeReady=true;
+  return data;
+}
+
+async function send(text){
+  text=(text||'').trim(); if(!text) return;
+  pullProfile();
+  const p=proj();
+  p.messages=p.messages||[];
+  const history=p.messages.filter(m=>!m.pending).slice(-12).map(m=>({role:m.role==='user'?'user':'assistant',text:m.text}));
+  p.messages.push({role:'user',text});
+  p.messages.push({role:'bot',text:'Думаю…',pending:true});
+  save(); renderProjects(); renderChat();
+  $('#input').value='';
+  $('#input').disabled=true;
+
+  try{
+    let data=null;
+    if(claudeReady!==false){
+      try{ data=await callClaude(text, history); }
+      catch(e){ console.warn('claude', e); }
+    }
+    p.messages=p.messages.filter(m=>!m.pending);
+    if(data && data.ok){
+      setMode('claude');
+      p.messages.push({role:'bot',text:data.reply||'Готово.'});
+      if(data.artifact && data.artifact.text){
+        p.artifact={
+          title:data.artifact.title||'Артефакт',
+          kind:data.artifact.kind||'doc',
+          text:data.artifact.text,
+          posterUrl:data.artifact.posterUrl||null
+        };
+      }
+    } else {
+      offlineSend(text);
+    }
+  } catch(e){
+    p.messages=p.messages.filter(m=>!m.pending);
+    offlineSend(text);
   }
   save(); renderProjects(); renderChat(); renderArtifact();
-  $('#input').value='';
+  $('#input').disabled=false; $('#input').focus();
 }
+
+(async()=>{
+  try{
+    const r=await fetch(API,{method:'GET'});
+    const d=await r.json().catch(()=>({}));
+    if(d.claude){ claudeReady=true; setMode('claude'); }
+    else { claudeReady=false; setMode('offline','нет ключа'); }
+  }catch(e){ claudeReady=null; setMode('offline','сеть'); }
+})();
 
 $('#form').onsubmit=e=>{e.preventDefault(); send($('#input').value);};
 $('#chips').onclick=e=>{const b=e.target.closest('[data-q]'); if(b) send(b.dataset.q);};
