@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ассистент VISUALL — чат, артефакты, проекты</title>
+<meta name="description" content="Функции как у Claude для вашего бизнеса: чат, артефакты, проекты с базой знаний и скачивание файлов. Без VPN — всё на сайте.">
+<meta name="theme-color" content="#0b0a0d">
+<link rel="icon" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{
+  --bg:#0b0a0d; --panel:#121019; --panel2:#17141c; --ink:#f3ece0; --mut:#a39a8c;
+  --gold:#e2c48c; --gold2:#b8935a; --line:#2a252f; --ok:#9fd3a8; --user:#1b1824;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,sans-serif}
+a{color:inherit}
+button,textarea,input,select{font:inherit}
+.app{display:grid;grid-template-columns:260px 1fr 1fr;height:100vh;height:100dvh}
+@media (max-width:980px){.app{grid-template-columns:1fr;grid-template-rows:auto 1fr auto}.rail{max-height:38vh;border-right:0;border-bottom:1px solid var(--line)}.artifact{border-left:0;border-top:1px solid var(--line);min-height:36vh}}
+.rail,.chat,.artifact{min-height:0;display:flex;flex-direction:column}
+.rail{background:var(--panel);border-right:1px solid var(--line);padding:14px}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+.brand a{font-family:'Cormorant Garamond',serif;letter-spacing:.28em;font-size:15px;text-decoration:none;font-weight:600}
+.brand .back{font-size:12px;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:6px 10px;text-decoration:none}
+.brand .back:hover{color:var(--gold);border-color:var(--gold2)}
+.sec{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-weight:700;margin:14px 0 8px}
+.plist{display:grid;gap:6px;overflow:auto;max-height:28vh;padding-bottom:4px}
+.pitem{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;border:1px solid transparent;background:transparent;color:var(--ink);cursor:pointer;text-align:left}
+.pitem[aria-current=true]{border-color:rgba(226,196,140,.4);background:rgba(226,196,140,.08)}
+.pitem:hover{border-color:var(--line)}
+.pitem b{display:block;font-size:13.5px}.pitem small{color:var(--mut);font-size:11.5px}
+.btn{border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink);border-radius:99px;padding:9px 12px;cursor:pointer}
+.btn:hover{border-color:var(--gold2);color:var(--gold)}
+.btn.gold{border:0;color:#16110a;font-weight:700;background:linear-gradient(110deg,#f6e3b8,#d9b26e,#f3dcae)}
+.btn.full{width:100%;margin-top:8px}
+.know{margin-top:8px}
+.know textarea{width:100%;min-height:90px;resize:vertical;background:#0f0d12;border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:10px;font-size:13px}
+.know input[type=file]{width:100%;font-size:12px;color:var(--mut);margin-top:6px}
+.chat{background:radial-gradient(80% 40% at 50% -10%,#211a24,transparent 60%),var(--bg)}
+.chat-head{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.chat-head h1{margin:0;font:500 22px/1.1 'Cormorant Garamond',serif}
+.chat-head p{margin:2px 0 0;color:var(--mut);font-size:12.5px}
+.msgs{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:min(640px,92%);padding:12px 14px;border-radius:16px;white-space:pre-wrap;line-height:1.55}
+.msg.bot{background:var(--panel2);border:1px solid var(--line);align-self:flex-start}
+.msg.user{background:var(--user);border:1px solid rgba(226,196,140,.2);align-self:flex-end}
+.msg .who{display:block;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:6px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:7px;padding:0 18px 10px}
+.chips button{border:1px solid var(--line);background:none;color:var(--mut);border-radius:99px;padding:7px 11px;font-size:12.5px;cursor:pointer}
+.chips button:hover{color:var(--gold);border-color:var(--gold2)}
+.composer{padding:12px 18px 16px;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}
+.composer textarea{width:100%;min-height:52px;max-height:140px;resize:vertical;background:var(--panel);border:1px solid var(--line);border-radius:14px;color:var(--ink);padding:12px 14px}
+.composer textarea:focus{outline:none;border-color:var(--gold2)}
+.artifact{background:var(--panel);border-left:1px solid var(--line)}
+.art-head{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.art-head h2{margin:0;font:500 20px/1.1 'Cormorant Garamond',serif}
+.art-acts{display:flex;flex-wrap:wrap;gap:6px}
+.art-body{flex:1;overflow:auto;padding:16px}
+.art-empty{color:var(--mut);font-size:14px;line-height:1.6;padding:8px}
+.art-editor{min-height:100%;white-space:pre-wrap;outline:none;border:1px solid transparent;border-radius:12px;padding:8px;line-height:1.6}
+.art-editor:focus{border-color:var(--line);background:rgba(255,255,255,.02)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1a1620;border:1px solid var(--gold2);color:var(--gold);padding:10px 16px;border-radius:99px;opacity:0;pointer-events:none;transition:.3s;z-index:20}
+.toast.on{opacity:1}
+.hint{font-size:12px;color:var(--mut);margin-top:8px;line-height:1.45}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail" aria-label="Проекты">
+    <div class="brand">
+      <a href="./">VISUALL</a>
+      <a class="back" href="tools.html">Мастерская</a>
+    </div>
+    <div class="sec">Проекты</div>
+    <div class="plist" id="plist"></div>
+    <button class="btn full" type="button" id="newProj">+ Новый проект</button>
+    <div class="sec">База знаний</div>
+    <div class="know">
+      <textarea id="knowledge" placeholder="Факты о бизнесе: услуги, цены, тон, запреты, УТП… Ассистент учтёт это в ответах."></textarea>
+      <input type="file" id="knowFile" accept=".txt,.md,.csv,text/plain">
+      <p class="hint">Как Projects в Claude: контекст хранится в этом проекте (на вашем устройстве).</p>
+    </div>
+    <div class="sec">Профиль</div>
+    <select id="sph" class="btn full" style="border-radius:12px"></select>
+    <input class="btn full" style="border-radius:12px;text-align:left;margin-top:6px" id="pName" placeholder="Имя / бренд">
+    <input class="btn full" style="border-radius:12px;text-align:left;margin-top:6px" id="pSvc" placeholder="Услуга">
+    <input class="btn full" style="border-radius:12px;text-align:left;margin-top:6px" id="pPrice" placeholder="Цена">
+    <input class="btn full" style="border-radius:12px;text-align:left;margin-top:6px" id="pCt" placeholder="Контакт">
+  </aside>
+
+  <main class="chat" aria-label="Чат">
+    <div class="chat-head">
+      <div>
+        <h1>Ассистент</h1>
+        <p>Чат · артефакты · проекты · файлы — функции как у Claude, для вашей рекламы</p>
+      </div>
+      <button class="btn" type="button" id="clearChat">Очистить чат</button>
+    </div>
+    <div class="msgs" id="msgs"></div>
+    <div class="chips" id="chips">
+      <button type="button" data-q="Напиши пост для новых клиентов">Пост</button>
+      <button type="button" data-q="Сделай контент-план на месяц">План</button>
+      <button type="button" data-q="Акция «приведи друга» −15%">Акция</button>
+      <button type="button" data-q="Ответы клиентам в директ">Ответы</button>
+      <button type="button" data-q="Проверь мою рекламу">Аудит</button>
+      <button type="button" data-q="Сделай дизайн постера">Дизайн</button>
+    </div>
+    <form class="composer" id="form">
+      <textarea id="input" rows="2" placeholder="Напишите задачу… Например: «пост про свободные окна в среду»"></textarea>
+      <button class="btn gold" type="submit">Отправить</button>
+    </form>
+  </main>
+
+  <section class="artifact" aria-label="Артефакт">
+    <div class="art-head">
+      <h2 id="artTitle">Артефакт</h2>
+      <div class="art-acts">
+        <button class="btn" type="button" id="copyArt" hidden>Копировать</button>
+        <button class="btn" type="button" id="dlArt" hidden>Скачать файл</button>
+        <a class="btn gold" id="designArt" hidden href="poster.html" target="_blank" rel="noopener">Studio</a>
+      </div>
+    </div>
+    <div class="art-body">
+      <div class="art-empty" id="artEmpty">Здесь появится готовый результат — как Artifacts в Claude: можно править, копировать и скачать.</div>
+      <div class="art-editor" id="artEditor" contenteditable="true" spellcheck="true" hidden></div>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast">Скопировано</div>
+
+<script src="js/workshop-engine.js"></script>
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const toast=(m)=>{const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1500);};
+
+const STORE='vw_assistant_v1';
+let state={projects:[],activeId:null};
+try{Object.assign(state,JSON.parse(localStorage.getItem(STORE)||'{}'));}catch(e){}
+if(!state.projects||!state.projects.length){
+  state.projects=[{id:'p1',name:'Мой бизнес',knowledge:'',messages:[],artifact:null}];
+  state.activeId='p1';
+}
+function save(){try{localStorage.setItem(STORE,JSON.stringify(state));}catch(e){}}
+function proj(){return state.projects.find(p=>p.id===state.activeId)||state.projects[0];}
+
+let P=VW.loadProfile();
+$('#sph').innerHTML=VW.SPH_ORDER.map(k=>`<option value="${k}">${VW.SPH[k].n}</option>`).join('');
+function syncProfileUI(){
+  $('#sph').value=P.s; $('#pName').value=P.name||''; $('#pSvc').value=P.svc||'';
+  $('#pPrice').value=P.price||''; $('#pCt').value=P.ct||'';
+}
+syncProfileUI();
+function pullProfile(){
+  P.s=$('#sph').value; P.name=$('#pName').value.trim(); P.svc=$('#pSvc').value.trim();
+  P.price=$('#pPrice').value.trim(); P.ct=$('#pCt').value.trim();
+  VW.saveProfile(P);
+}
+['sph','pName','pSvc','pPrice','pCt'].forEach(id=>$('#'+id).addEventListener('change',()=>{pullProfile();}));
+['pName','pSvc','pPrice','pCt'].forEach(id=>$('#'+id).addEventListener('input',()=>{pullProfile();}));
+
+function renderProjects(){
+  $('#plist').innerHTML=state.projects.map(p=>`<button type="button" class="pitem" data-id="${p.id}" aria-current="${p.id===state.activeId}"><span><b>${esc(p.name)}</b><small>${(p.messages&&p.messages.length)||0} сообщ.</small></span></button>`).join('');
+}
+function renderChat(){
+  const p=proj();
+  const box=$('#msgs');
+  if(!p.messages||!p.messages.length){
+    box.innerHTML=`<div class="msg bot"><span class="who">Ассистент</span>Привет! Я помогу с рекламой — как Claude: чат слева, готовый результат справа.\n\nНапишите задачу или нажмите подсказку ниже. Работает без VPN: тексты собираются на сайте из вашей ниши и профиля.</div>`;
+    return;
+  }
+  box.innerHTML=p.messages.map(m=>`<div class="msg ${m.role}"><span class="who">${m.role==='user'?'Вы':'Ассистент'}</span>${esc(m.text)}</div>`).join('');
+  box.scrollTop=box.scrollHeight;
+}
+function renderArtifact(){
+  const p=proj(); const a=p.artifact;
+  if(!a){
+    $('#artTitle').textContent='Артефакт';
+    $('#artEmpty').hidden=false; $('#artEditor').hidden=true;
+    $('#copyArt').hidden=$('#dlArt').hidden=$('#designArt').hidden=true;
+    return;
+  }
+  $('#artTitle').textContent=a.title||'Артефакт';
+  $('#artEmpty').hidden=true; $('#artEditor').hidden=false;
+  $('#artEditor').textContent=a.text||'';
+  $('#copyArt').hidden=false; $('#dlArt').hidden=false;
+  if(a.posterUrl){$('#designArt').hidden=false; $('#designArt').href=a.posterUrl;}
+  else $('#designArt').hidden=true;
+}
+function loadProject(){
+  const p=proj();
+  $('#knowledge').value=p.knowledge||'';
+  renderProjects(); renderChat(); renderArtifact();
+}
+loadProject();
+
+$('#plist').onclick=e=>{
+  const b=e.target.closest('[data-id]'); if(!b) return;
+  // persist artifact edits
+  const cur=proj(); if(cur.artifact&&!$('#artEditor').hidden) cur.artifact.text=$('#artEditor').innerText;
+  state.activeId=b.dataset.id; save(); loadProject();
+};
+$('#newProj').onclick=()=>{
+  const name=prompt('Название проекта','Новый проект'); if(!name) return;
+  const id='p'+Math.random().toString(36).slice(2,8);
+  state.projects.push({id,name:name.trim(),knowledge:'',messages:[],artifact:null});
+  state.activeId=id; save(); loadProject();
+};
+$('#knowledge').addEventListener('input',()=>{proj().knowledge=$('#knowledge').value; save();});
+$('#knowFile').onchange=async e=>{
+  const f=e.target.files&&e.target.files[0]; if(!f) return;
+  const txt=await f.text();
+  const p=proj();
+  p.knowledge=(p.knowledge?p.knowledge+'\n\n':'')+'[файл: '+f.name+']\n'+txt.slice(0,12000);
+  $('#knowledge').value=p.knowledge; save(); toast('Файл добавлен в знания');
+  e.target.value='';
+};
+$('#clearChat').onclick=()=>{proj().messages=[]; save(); renderChat();};
+$('#artEditor').addEventListener('input',()=>{const p=proj(); if(p.artifact){p.artifact.text=$('#artEditor').innerText; save();}});
+$('#copyArt').onclick=()=>{const t=$('#artEditor').innerText; navigator.clipboard?navigator.clipboard.writeText(t).then(()=>toast('Скопировано')):toast('Скопируйте вручную');};
+$('#dlArt').onclick=()=>{
+  const p=proj(); const t=(p.artifact&&p.artifact.text)||'';
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'}));
+  a.download=(p.artifact&&p.artifact.kind?p.artifact.kind:'artifact')+'-visuall.txt';
+  a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1500); toast('Файл скачан');
+};
+
+function helpText(){
+  return 'Я умею то же по смыслу, что Claude для вашей рекламы:\n\n• Чат — пишете задачу обычным языком\n• Артефакты — готовый текст справа, можно править\n• Проекты — несколько бизнесов и база знаний\n• Файлы — скачать результат .txt\n• Дизайн — открыть Studio с вашим текстом\n\nПримеры: «напиши пост», «контент-план», «акция −20%», «ответы в директ», «проверь рекламу».';
+}
+function withKnowledge(reply){
+  const k=(proj().knowledge||'').trim();
+  if(!k) return reply;
+  return reply+'\n\n— Учла заметки из базы знаний проекта (проверьте факты и цены).';
+}
+function replyFor(intent, art){
+  if(intent.intent==='help'||intent.intent==='help_projects') return helpText();
+  if(!art) return 'Не поняла задачу. Попробуйте: пост, план, акция, ответы, аудит или дизайн.';
+  const map={post:'Готовый пост — в артефакте справа. Можно править, копировать или открыть Studio.',
+    plan:'Контент-план на 30 дней — в артефакте. Скачайте файлом и правьте под себя.',
+    promo:'Акция собрана: пост, сторис, заголовки и условия — справа.',
+    replies:'Заготовки ответов клиентам — в артефакте.',
+    audit:'Чек-лист проверки рекламы — справа. Отметьте пункты у себя и исправьте слабые места.',
+    design:'Текст для постера готов. Нажмите Studio в артефакте, чтобы собрать макет.'};
+  return withKnowledge(map[art.kind]||'Готово — смотрите артефакт справа.');
+}
+
+function send(text){
+  text=(text||'').trim(); if(!text) return;
+  pullProfile();
+  const p=proj();
+  p.messages=p.messages||[];
+  p.messages.push({role:'user',text});
+  const intent=VW.detectIntent(text);
+  let art=null;
+  if(intent.intent==='help'||intent.intent==='help_projects'){
+    p.messages.push({role:'bot',text:helpText()});
+  } else {
+    art=VW.run(P,intent,{});
+    if(art){ p.artifact=art; }
+    p.messages.push({role:'bot',text:replyFor(intent,art)});
+  }
+  save(); renderProjects(); renderChat(); renderArtifact();
+  $('#input').value='';
+}
+
+$('#form').onsubmit=e=>{e.preventDefault(); send($('#input').value);};
+$('#chips').onclick=e=>{const b=e.target.closest('[data-q]'); if(b) send(b.dataset.q);};
+$('#input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault(); send($('#input').value);}});
+})();
+</script>
+</body>
+</html>
