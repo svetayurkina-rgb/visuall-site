@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Мамина мастерская — Мамин чат и игры для малыша 1–5 лет</title>
+<meta name="description" content="Сайт для мам: игры из того, что есть дома, упражнения для речи, листы для печати и Мамин чат с ответом на любой вопрос. Без VPN.">
+<link rel="canonical" href="https://svetayurkina-rgb.github.io/visuall-site/mama/">
+<meta property="og:title" content="Мамина мастерская — развиваем малыша дома">
+<meta property="og:description" content="Игры по возрасту 1–5, час в день, Мамин чат всегда отвечает.">
+<meta property="og:url" content="https://svetayurkina-rgb.github.io/visuall-site/mama/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://svetayurkina-rgb.github.io/visuall-site/mama/hero.webp">
+<meta name="theme-color" content="#fff6ef">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Manrope:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#fff6ef; --paper:#fff; --ink:#3a2a2c; --muted:#7a6468; --line:#f0ddd4;
+  --rose:#e36b8a; --rose-d:#b84466; --peach:#ffb38a; --butter:#ffd36a; --mint:#3aa88a;
+  --shadow:0 16px 40px -24px rgba(120,50,70,.45);
+  --display:"Nunito",system-ui,sans-serif; --body:"Manrope",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body)}
+img{max-width:100%;display:block}
+button,textarea,input{font:inherit}
+a{color:var(--rose-d)}
+.wrap{max-width:980px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)) 72px max(16px,env(safe-area-inset-left))}
+.bar{position:sticky;top:0;z-index:20;background:rgba(255,246,239,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar .in{max-width:980px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 16px}
+.logo{font:900 18px var(--display);color:var(--ink);text-decoration:none}
+.logo span{color:var(--rose)}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.nav button,.chip,.btn{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:8px 12px;cursor:pointer}
+.nav button[aria-current="true"],.chip[aria-pressed="true"]{background:var(--rose);border-color:var(--rose);color:#fff}
+.hero{display:grid;gap:18px;padding:22px 0 8px}
+@media(min-width:800px){.hero{grid-template-columns:1.1fr .9fr;align-items:center}}
+.hero img{width:100%;border-radius:28px;box-shadow:var(--shadow)}
+.kicker{display:inline-block;background:var(--butter);color:#5a4300;border-radius:999px;padding:5px 10px;font:800 12px var(--body);letter-spacing:.08em;text-transform:uppercase}
+h1{font:900 clamp(32px,6vw,52px)/1.05 var(--display);margin:10px 0}
+h1 span{color:var(--rose)}
+.lead{color:var(--muted);max-width:42ch}
+.ages{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:16px 18px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:12px}
+@media(min-width:720px){.grid.two{grid-template-columns:1fr 1fr}.grid.three{grid-template-columns:1fr 1fr 1fr}}
+.card h2,.card h3{font:800 22px/1.15 var(--display);margin:0 0 8px}
+.card p{margin:0 0 8px}
+.muted{color:var(--muted)}
+.btn.main{background:var(--rose);border-color:var(--rose);color:#fff;font-weight:700}
+.steps{margin:8px 0 0;padding-left:18px}
+.chat{display:grid;gap:10px}
+.msgs{display:flex;flex-direction:column;gap:8px;min-height:220px;max-height:420px;overflow:auto;padding:8px;background:#fffaf7;border-radius:16px;border:1px solid var(--line)}
+.msg{max-width:92%;padding:10px 12px;border-radius:16px;white-space:pre-wrap}
+.msg.bot{background:#fff;border:1px solid var(--line);align-self:flex-start}
+.msg.user{background:#ffe3ea;align-self:flex-end}
+.composer{display:grid;grid-template-columns:1fr auto;gap:8px}
+.composer textarea{min-height:52px;resize:vertical;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.print-sheet{background:#fff;border:2px dashed var(--peach);border-radius:16px;padding:16px}
+.note{font-size:13px;color:var(--muted)}
+footer{margin-top:28px;color:var(--muted);font-size:13px}
+@media print{
+  .bar,.no-print,.chat,.hero,.ages{display:none!important}
+  body{background:#fff}
+  .print-sheet{border:0}
+}
+</style>
+</head>
+<body>
+<header class="bar"><div class="in">
+  <a class="logo" href="#home" data-go="home">Мамина <span>мастерская</span></a>
+  <nav class="nav" aria-label="Разделы">
+    <button type="button" data-go="today">Сегодня</button>
+    <button type="button" data-go="games">Игры</button>
+    <button type="button" data-go="speech">Речь</button>
+    <button type="button" data-go="print">Печать</button>
+    <button type="button" data-go="norms">Нормы</button>
+    <button type="button" data-go="chat">Мамин чат</button>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <section id="home" class="view">
+    <div class="hero">
+      <div>
+        <span class="kicker">для мам · 1–5 лет · без VPN</span>
+        <h1>Развиваем малыша дома — <span>по часу в день</span></h1>
+        <p class="lead">Игры из того, что уже есть на кухне, упражнения для речи, листы для печати и честные ответы: что нормально для возраста, а с чем пора к врачу. Особенно если малыш поздно начинает говорить.</p>
+        <div class="ages" id="agesHome"></div>
+        <p><button type="button" class="btn main" data-go="chat">Открыть Мамин чат</button>
+        <button type="button" class="btn" data-go="today">План на сегодня</button></p>
+      </div>
+      <img src="hero.webp" alt="Мамина мастерская" width="640" height="800">
+    </div>
+    <div class="grid three">
+      <article class="card"><h3>Игры по возрасту</h3><p class="muted">Короткие занятия из круп, крышек, полотенец и коробок. Без дорогих пособий.</p></article>
+      <article class="card"><h3>Речь каждый день</h3><p class="muted">Звуки, слова и фразы. Мягко, в игре, без давления «скажи сейчас».</p></article>
+      <article class="card"><h3>Мамин чат</h3><p class="muted">Спросите своими словами. Чат всегда отвечает и подсказывает следующий шаг.</p></article>
+    </div>
+  </section>
+
+  <section id="today" class="view" hidden>
+    <div class="ages" id="agesToday"></div>
+    <div id="todayBox"></div>
+  </section>
+
+  <section id="games" class="view" hidden>
+    <div class="ages" id="agesGames"></div>
+    <div class="grid two" id="gamesBox"></div>
+  </section>
+
+  <section id="speech" class="view" hidden>
+    <div class="ages" id="agesSpeech"></div>
+    <div id="speechBox"></div>
+  </section>
+
+  <section id="print" class="view" hidden>
+    <div class="no-print">
+      <p class="muted">Выберите лист и нажмите «Печать». Можно сохранить в PDF.</p>
+      <div class="chips" id="printPick"></div>
+      <p><button type="button" class="btn main" id="doPrint">Печать</button></p>
+    </div>
+    <div class="print-sheet" id="printBox"></div>
+  </section>
+
+  <section id="norms" class="view" hidden>
+    <div class="ages" id="agesNorms"></div>
+    <div id="normsBox"></div>
+    <p class="note">Это ориентиры, а не диагноз. Если тревожно — покажите малыша педиатру или логопеду. При потере навыков, судорогах, отказе от еды и питья или сильной вялости обращайтесь за срочной помощью.</p>
+  </section>
+
+  <section id="chat" class="view" hidden>
+    <div class="card chat">
+      <h2>Мамин чат</h2>
+      <p class="muted">Напишите вопрос своими словами: сон, еда, речь, истерика, чем занять. Ответ будет всегда.</p>
+      <div class="ages" id="agesChat"></div>
+      <div class="chips" id="chatChips"></div>
+      <div class="msgs" id="msgs" aria-live="polite"></div>
+      <form class="composer" id="chatForm">
+        <textarea id="chatIn" placeholder="Например: ребёнку 2 года, почти не говорит" required></textarea>
+        <button class="btn main" type="submit">Спросить</button>
+      </form>
+    </div>
+  </section>
+
+  <footer>
+    Мамина мастерская · проект Светланы. Сайт открывается без Claude и без VPN.
+    <a href="../ai/">ИИдея</a> · <a href="../gdz/">ГДЗ в клетку</a> · <a href="../">VISUALL</a>
+  </footer>
+</main>
+
+<script>
+const AGE_KEY="mama-age";
+let age=+(localStorage.getItem(AGE_KEY)||2);
+
+const PLAN={
+  1:["10 мин: совместная игра на полу, называйте предметы","15 мин: пальчики и крышки — перекладывать из миски в миску","10 мин: книжка с плотными страницами, звуки животных","10 мин: песенка и покачивание","15 мин: свободная игра рядом, мама комментирует действия"],
+  2:["10 мин: зарядка-игра «мишка топает»","15 мин: сортер из крышек и контейнера","10 мин: речь — повторяем 5 слов дня","10 мин: рисование пальцем по манке","15 мин: помощь по дому — отнести ложку, салфетку"],
+  3:["10 мин: полоса препятствий из подушек","15 мин: сюжет «готовим суп» из пустых баночек","10 мин: речь — фраза из двух слов","10 мин: лепка из теста или пластилина","15 мин: настольная игра «найди пару» из карточек"],
+  4:["10 мин: игра «замри-отомри»","15 мин: счёт ложек и крышек до 5","10 мин: пересказ картинки тремя фразами","10 мин: ножницы и бумага под присмотром","15 мин: настолка или совместная готовка салата"],
+  5:["10 мин: классики или прыжки","15 мин: звуковой анализ простых слов","10 мин: история по трём картинкам","10 мин: письмо палочек и кружков","15 мин: игра в магазин с ценниками"]
+};
+const GAMES={
+  1:[
+    ["Прятки с платком","Спрячьте игрушку под платок на глазах у малыша. Спросите: «Где мишка?» Подождите взгляд или жест."],
+    ["Коробка сокровищ","В контейнер положите безопасные предметы разной фактуры: ложку, шишку, ткань. Пусть достаёт и рассматривает."],
+    ["Ладушки и коза","Ритм и ожидание. Делайте паузу перед щекоткой — так появляется просьба жестом или звуком."]
+  ],
+  2:[
+    ["Крышки по домикам","На контейнерах нарисуйте цвет. Ребёнок кладёт крышку того же цвета. 5 минут достаточно."],
+    ["Моем посуду понарошку","Таз, губка, пластиковые ложки. Комментируйте: мокрый, чистый, ещё."],
+    ["Дорожка из подушек","Ползание и равновесие. Считайте шаги вслух."]
+  ],
+  3:[
+    ["Магазин","Разложите фрукты или игрушки. Учите «дай», «спасибо», «ещё яблоко»."],
+    ["Сортировка круп","Под присмотром: фасоль и макароны по мискам. Если тянет в рот — только крупные предметы."],
+    ["Тень и фонарик","В сумерках ищите предметы лучом. Называйте, что нашли."]
+  ],
+  4:[
+    ["Что пропало","На стол 4 предмета, ребёнок закрывает глаза, один убираете. Нужно назвать пропажу."],
+    ["Повтори ритм","Хлопки: два быстрых, один медленный. Потом меняетесь ролями."],
+    ["Карта квартиры","Нарисуйте комнаты. Спрячьте записку «сокровище» и ведите по стрелкам."]
+  ],
+  5:[
+    ["Слова на кухне","Назовите категорию: «овощи». Кто больше вспомнит."],
+    ["Рецепт в картинках","Нарисуйте 4 шага бутерброда. Ребёнок готовит по схеме."],
+    ["История по кругу","Каждый добавляет одно предложение. Можно записывать."]
+  ]
+};
+const SPEECH={
+  1:["Называйте всё, на что смотрит малыш.","Повторяйте лепет: ба-ба, ма-ма, дай.","Пойте короткие песенки и оставляйте паузу в конце строки."],
+  2:["Расширяйте слово: ребёнок сказал «мя», вы — «да, мяч».","Просите выбрать: «сок или вода?»","Читайте одну и ту же книжку несколько дней подряд."],
+  3:["Просите фразу из двух слов: «дай мяч».","Играйте в поручения: «положи ложку на стол».","Не заставляйте повторять через силу — лучше модель правильной речи."],
+  4:["Спрашивайте «почему» и «что будет дальше».","Учите рассказ по картинке: кто, что делает, где.","Играйте в слова с нужным звуком, без постановки звука силой."],
+  5:["Делите слово на слоги хлопками.","Составляйте рассказ из трёх событий дня.","Перед школой важнее понимание и интерес, чем идеальное произношение."]
+};
+const NORMS={
+  1:{ok:["Поворачивается на звук и голос","Лепечет, улыбается знакомым","К году может говорить 1–3 простых слова и понимать запрет"],see:["Нет лепета к 12 месяцам","Не откликается на имя","Не показывает пальцем и не смотрит в глаза как раньше"]},
+  2:{ok:["Понимает простые просьбы","Словарь растёт, появляются сочетания слов","Показывает части тела"],see:["К 2 годам почти нет слов","Не выполняет простую просьбу","Перестал говорить то, что уже умел"]},
+  3:{ok:["Говорит фразами","Речь понятна близким хотя бы наполовину","Задаёт простые вопросы"],see:["Речь почти непонятна даже маме","Нет фраз","Сильные истерики без контакта и без жестов просьбы"]},
+  4:{ok:["Рассказывает короткий случай","Играет в сюжет","Большинство звуков уже получаются, часть ещё может «плыть»"],see:["Не складывает рассказ даже из двух фраз","Сильно заикается и сам это переживает","Не играет с детьми и не откликается на обращение"]},
+  5:{ok:["Речь понятна чужим людям","Может пересказать сказку","Считает и сравнивает в быту"],see:["Речь всё ещё трудно понять","Путает звуки так, что мешает общению","К школе нет интереса к буквам и историям — стоит проверить слух и речь"]}
+};
+const PRINTS=[
+  {id:"day",t:"План на день",html:()=>`<h2>План на день · ${age} ${age===1?"год":age<5?"года":"лет"}</h2><ol>${PLAN[age].map(x=>`<li>${x}</li>`).join("")}</ol><p>Отмечайте галочкой. Если день тяжёлый — хватит двух пунктов.</p>`},
+  {id:"words",t:"5 слов дня",html:()=>`<h2>Слова дня</h2><p>Напишите 5 слов и повесьте на холодильник.</p><ol><li>____________</li><li>____________</li><li>____________</li><li>____________</li><li>____________</li></ol><p>Повторяйте в игре, не на экзамене.</p>`},
+  {id:"mood",t:"Как прошёл день",html:()=>`<h2>Как прошёл день</h2><p>Малыш показывает пальцем, мама подписывает.</p><p>Спал: хорошо / так себе / мало</p><p>Ел: хорошо / мало / выборочно</p><p>Настроение: спокойно / капризы / истерика</p><p>Что получилось: _______________________</p>`}
+];
+
+const FAQ=[
+  {k:["не говорит","молчит","нет слов","поздно говор","речь"],a:()=>`Для ${age} ${age===1?"года":"лет"} смотрите раздел «Нормы». Дома: меньше фонового экрана, больше живой речи, паузы после вопроса, повтор слова без требования «скажи». Если к 2 годам почти нет слов или речь пропала — к педиатру и логопеду, лучше раньше.`},
+  {k:["истерик","орёт","кричит","псих"],a:()=>"Сначала безопасность и спокойный голос. Коротко: «Я рядом. Злиться можно. Бить нельзя». Предложите воду, объятие или выбор из двух дел. Разбор — когда малыш успокоится. Частые истерики без причины для возраста, травмы головы или откат навыков — повод к врачу."},
+  {k:["сон","не спит","просып","ноч"],a:()=>"Проверьте ритуал: свет, одна и та же последовательность, без экрана за час. Днём движение и воздух. Если храп, остановки дыхания, ребёнок задыхается или совсем не спит несколько ночей — к педиатру."},
+  {k:["еда","не ест","малоеж","привер"],a:()=>"Держите режим, не уговаривайте мультиком. Новое блюдо кладите рядом со знакомым. Порция маленькая. Если мало мочится, теряет вес или давится — срочно к врачу."},
+  {k:["чем занять","скучно","игра","занят"],a:()=>`Откройте «Сегодня» и «Игры» для возраста ${age}. Обычно хватает 3 коротких дел: движение, речь, спокойная игра руками.`},
+  {k:["мультик","экран","телефон","планшет"],a:()=>"До 2 лет лучше без фона из экрана. Позже — коротко и вместе, с разговором после. Экран не заменяет речь мамы."},
+  {k:["врач","логопед","когда идти","норма"],a:()=>"Идите, если тревожно вам, даже если «у всех так». Особенно: нет лепета к году, почти нет слов к двум, речь пропала, ребёнок не откликается на имя, часто не понимает простые просьбы."},
+  {k:["привет","здравств","кто ты"],a:()=>"Я Мамин чат. Спросите про сон, еду, речь, истерики или чем занять малыша сегодня."}
+];
+
+function ageLabel(n){return n===1?"1 год":n+" года"}
+function renderAges(box){
+  box.innerHTML=[1,2,3,4,5].map(n=>`<button type="button" class="chip" data-age="${n}" aria-pressed="${n===age}">${ageLabel(n)}</button>`).join("");
+}
+function setAge(n){age=n;localStorage.setItem(AGE_KEY,String(n));paint()}
+function paint(){
+  ["agesHome","agesToday","agesGames","agesSpeech","agesNorms","agesChat"].forEach(id=>{const el=document.getElementById(id);if(el)renderAges(el)});
+  document.getElementById("todayBox").innerHTML=`<article class="card"><h2>План на сегодня · ${ageLabel(age)}</h2><p class="muted">Около часа. Можно разбить на кусочки.</p><ol class="steps">${PLAN[age].map(x=>`<li>${x}</li>`).join("")}</ol></article>`;
+  document.getElementById("gamesBox").innerHTML=GAMES[age].map(g=>`<article class="card"><h3>${g[0]}</h3><p>${g[1]}</p></article>`).join("");
+  document.getElementById("speechBox").innerHTML=`<article class="card"><h2>Речь · ${ageLabel(age)}</h2><ol class="steps">${SPEECH[age].map(x=>`<li>${x}</li>`).join("")}</ol></article>`;
+  const n=NORMS[age];
+  document.getElementById("normsBox").innerHTML=`<div class="grid two"><article class="card"><h2>Часто нормально</h2><ul>${n.ok.map(x=>`<li>${x}</li>`).join("")}</ul></article><article class="card"><h2>Показать специалисту</h2><ul>${n.see.map(x=>`<li>${x}</li>`).join("")}</ul></article></div>`;
+  document.getElementById("printPick").innerHTML=PRINTS.map((p,i)=>`<button type="button" class="chip" data-print="${p.id}" aria-pressed="${i===0}">${p.t}</button>`).join("");
+  showPrint("day");
+  document.getElementById("chatChips").innerHTML=["Ребёнок почти не говорит","Чем занять сегодня?","Истерика, что делать?","Плохо спит","Мало ест"].map(t=>`<button type="button" class="chip" data-ask="${t}">${t}</button>`).join("");
+}
+function showPrint(id){
+  const p=PRINTS.find(x=>x.id===id)||PRINTS[0];
+  document.getElementById("printBox").innerHTML=p.html();
+  document.querySelectorAll("[data-print]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.print===p.id));
+}
+function go(id){
+  document.querySelectorAll(".view").forEach(v=>v.hidden=v.id!==id);
+  document.querySelectorAll(".nav button").forEach(b=>b.setAttribute("aria-current", b.dataset.go===id));
+  if(id==="home") document.querySelectorAll(".nav button").forEach(b=>b.removeAttribute("aria-current"));
+  history.replaceState(null,"","#"+id);
+  window.scrollTo(0,0);
+}
+function answer(q){
+  const s=q.toLowerCase();
+  const hit=FAQ.find(f=>f.k.some(k=>s.includes(k)));
+  if(hit) return hit.a();
+  return `Я рядом. Для возраста ${ageLabel(age)} начните с плана на сегодня: движение, речь и спокойная игра руками. Если вопрос про здоровье, сон, еду или речь и вам тревожно — это уже повод показать малыша педиатру. Можете уточнить: сон, еда, речь, истерика или чем занять.`;
+}
+function addMsg(text, who){
+  const d=document.createElement("div");
+  d.className="msg "+who;
+  d.textContent=text;
+  document.getElementById("msgs").appendChild(d);
+  d.scrollIntoView({block:"end"});
+}
+function ask(q){
+  q=q.trim(); if(!q) return;
+  addMsg(q,"user");
+  addMsg(answer(q),"bot");
+}
+
+document.addEventListener("click",e=>{
+  const g=e.target.closest("[data-go]"); if(g){e.preventDefault();go(g.dataset.go);return}
+  const a=e.target.closest("[data-age]"); if(a){setAge(+a.dataset.age);return}
+  const p=e.target.closest("[data-print]"); if(p){showPrint(p.dataset.print);return}
+  const q=e.target.closest("[data-ask]"); if(q){ask(q.dataset.ask)}
+});
+document.getElementById("chatForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const i=document.getElementById("chatIn");
+  ask(i.value); i.value="";
+});
+document.getElementById("doPrint").onclick=()=>window.print();
+
+paint();
+addMsg("Здравствуйте. Я Мамин чат. Выберите возраст и спросите, что беспокоит.","bot");
+const start=(location.hash||"#home").slice(1);
+go(["home","today","games","speech","print","norms","chat"].includes(start)?start:"home");
+</script>
+</body>
+</html>
