@@ -1,9 +1,9 @@
-const PHOTOS = new Set(["yo", "zh", "ze", "i", "j", "ka", "l", "m", "n", "o", "p", "r", "s", "t", "u", "f", "h", "ts", "ch", "sh", "sch", "hard", "y", "soft", "yu", "ya"]);
+const PHOTOS = new Set(["a", "b", "v", "g", "d", "e", "yo", "zh", "ze", "i", "j", "ka", "l", "m", "n", "o", "p", "r", "s", "t", "u", "f", "h", "ts", "ch", "sh", "sch", "hard", "y", "soft", "yu", "ya"]);
 const VIDEOS = new Set();
 
 const LETTERS = [
   { id: "a", letter: "А", word: "Арбуз", say: "Арбуз. Буква А." },
-  { id: "b", letter: "Б", word: "Барабан", say: "Барабан. Буква Бэ." },
+  { id: "b", letter: "Б", word: "Банан", say: "Банан. Буква Бэ." },
   { id: "v", letter: "В", word: "Вишня", say: "Вишня. Буква Вэ." },
   { id: "g", letter: "Г", word: "Гриб", say: "Гриб. Буква Гэ." },
   { id: "d", letter: "Д", word: "Дом", say: "Дом. Буква Дэ." },
@@ -146,6 +146,7 @@ function renderGrid() {
     img.onload = () => {
       btn.replaceChildren();
       img.alt = "";
+      if (img.naturalWidth > img.naturalHeight) img.classList.add("wide");
       const badge = document.createElement("span");
       badge.className = "badge";
       badge.textContent = item.letter;

@@ -1,4 +1,4 @@
-const CACHE = "azbuka-v5";
+const CACHE = "azbuka-v7";
 const SHELL = [
   "./",
   "./index.html",
@@ -8,6 +8,12 @@ const SHELL = [
   "./apple-touch-icon.png",
   "./icon-192.png",
   "./icon-512.png",
+  "./media/a.jpg",
+  "./media/b.jpg",
+  "./media/v.jpg",
+  "./media/g.jpg",
+  "./media/d.jpg",
+  "./media/e.jpg",
   "./media/yo.jpg",
   "./media/zh.jpg",
   "./media/ze.jpg",

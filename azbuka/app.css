@@ -112,6 +112,10 @@ summary:focus-visible {
   display: block;
 }
 
+.card img.wide {
+  object-position: 82% 50%;
+}
+
 .card .badge {
   position: absolute;
   left: 6px;
