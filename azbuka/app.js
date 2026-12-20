@@ -1,4 +1,4 @@
-const PHOTOS = new Set(["yo", "zh", "ze", "i", "j", "ka", "l", "m", "n", "o", "p", "r", "s", "t", "u", "f", "h", "ts", "ch", "sh", "sch", "soft"]);
+const PHOTOS = new Set(["yo", "zh", "ze", "i", "j", "ka", "l", "m", "n", "o", "p", "r", "s", "t", "u", "f", "h", "ts", "ch", "sh", "sch", "hard", "y", "soft", "yu", "ya"]);
 const VIDEOS = new Set();
 
 const LETTERS = [

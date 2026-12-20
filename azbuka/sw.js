@@ -1,4 +1,4 @@
-const CACHE = "azbuka-v4";
+const CACHE = "azbuka-v5";
 const SHELL = [
   "./",
   "./index.html",
@@ -29,7 +29,11 @@ const SHELL = [
   "./media/ch.jpg",
   "./media/sh.jpg",
   "./media/sch.jpg",
-  "./media/soft.jpg"
+  "./media/soft.jpg",
+  "./media/hard.jpg",
+  "./media/y.jpg",
+  "./media/yu.jpg",
+  "./media/ya.jpg"
 ];
 
 self.addEventListener("install", (event) => {
