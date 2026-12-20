@@ -60,11 +60,14 @@ button,textarea,input,select{font:inherit}
 .artifact{background:var(--panel);border-left:1px solid var(--line)}
 .art-head{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
 .art-head h2{margin:0;font:500 20px/1.1 'Cormorant Garamond',serif}
-.art-acts{display:flex;flex-wrap:wrap;gap:6px}
+.art-acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .art-body{flex:1;overflow:auto;padding:16px}
 .art-empty{color:var(--mut);font-size:14px;line-height:1.6;padding:8px}
 .art-editor{min-height:100%;white-space:pre-wrap;outline:none;border:1px solid transparent;border-radius:12px;padding:8px;line-height:1.6}
 .art-editor:focus{border-color:var(--line);background:rgba(255,255,255,.02)}
+.verbar{display:flex;align-items:center;gap:6px;padding:8px 16px;border-bottom:1px solid var(--line);font-size:12px;color:var(--mut)}
+.verbar[hidden]{display:none!important}
+.verbar select{background:#0f0d12;border:1px solid var(--line);color:var(--ink);border-radius:99px;padding:5px 10px;max-width:220px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1a1620;border:1px solid var(--gold2);color:var(--gold);padding:10px 16px;border-radius:99px;opacity:0;pointer-events:none;transition:.3s;z-index:20}
 .toast.on{opacity:1}
 .hint{font-size:12px;color:var(--mut);margin-top:8px;line-height:1.45}
@@ -98,10 +101,11 @@ button,textarea,input,select{font:inherit}
     <div class="chat-head">
       <div>
         <h1>Ассистент</h1>
-        <p>Claude API или офлайн-шаблоны · артефакты · проекты · файлы</p>
+        <p>Функции как у Claude · артефакты · версии · экспорт · проекты</p>
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
         <span class="mode" id="modeBadge">режим: …</span>
+        <button class="btn" type="button" id="exportChat">Экспорт чата</button>
         <button class="btn" type="button" id="clearChat">Очистить чат</button>
       </div>
     </div>
@@ -112,6 +116,8 @@ button,textarea,input,select{font:inherit}
       <button type="button" data-q="Сделай контент-план на месяц">План</button>
       <button type="button" data-q="Акция «приведи друга» −15%">Акция</button>
       <button type="button" data-q="Ответы клиентам в директ">Ответы</button>
+      <button type="button" data-q="Текст «о себе» для шапки">О себе</button>
+      <button type="button" data-q="Улучши текст в артефакте">Улучши</button>
       <button type="button" data-q="Проверь мою рекламу">Аудит</button>
       <button type="button" data-q="Сделай дизайн постера">Дизайн</button>
     </div>
@@ -130,8 +136,13 @@ button,textarea,input,select{font:inherit}
         <a class="btn gold" id="designArt" hidden href="poster.html" target="_blank" rel="noopener">Studio</a>
       </div>
     </div>
+    <div class="verbar" id="verBar" hidden>
+      <span>Версии</span>
+      <select id="verSelect" aria-label="Версия артефакта"></select>
+      <button class="btn" type="button" id="verRestore" hidden>Вернуть</button>
+    </div>
     <div class="art-body">
-      <div class="art-empty" id="artEmpty">Здесь появится готовый результат — как Artifacts в Claude: можно править, копировать и скачать.</div>
+      <div class="art-empty" id="artEmpty">Здесь появится готовый результат — как Artifacts в Claude: можно править, копировать, скачать и листать версии.</div>
       <div class="art-editor" id="artEditor" contenteditable="true" spellcheck="true" hidden></div>
     </div>
   </section>
@@ -149,11 +160,45 @@ const STORE='vw_assistant_v1';
 let state={projects:[],activeId:null};
 try{Object.assign(state,JSON.parse(localStorage.getItem(STORE)||'{}'));}catch(e){}
 if(!state.projects||!state.projects.length){
-  state.projects=[{id:'p1',name:'Мой бизнес',knowledge:'',messages:[],artifact:null}];
+  state.projects=[{id:'p1',name:'Мой бизнес',knowledge:'',messages:[],artifact:null,versions:[]}];
   state.activeId='p1';
 }
+state.projects.forEach(p=>{ if(!Array.isArray(p.versions)) p.versions=[]; });
 function save(){try{localStorage.setItem(STORE,JSON.stringify(state));}catch(e){}}
 function proj(){return state.projects.find(p=>p.id===state.activeId)||state.projects[0];}
+function snapCurrentArtifact(){
+  const p=proj();
+  if(p.artifact && !$('#artEditor').hidden) p.artifact.text=$('#artEditor').innerText;
+}
+function pushArtifact(art){
+  if(!art||!art.text) return;
+  const p=proj();
+  snapCurrentArtifact();
+  p.versions=p.versions||[];
+  if(p.artifact && p.artifact.text){
+    p.versions.push({
+      id:'v'+Date.now()+Math.random().toString(36).slice(2,5),
+      at:Date.now(),
+      title:p.artifact.title||'Артефакт',
+      kind:p.artifact.kind||'doc',
+      text:p.artifact.text,
+      posterUrl:p.artifact.posterUrl||null
+    });
+    if(p.versions.length>20) p.versions=p.versions.slice(-20);
+  }
+  p.artifact={
+    title:art.title||'Артефакт',
+    kind:art.kind||'doc',
+    text:art.text,
+    posterUrl:art.posterUrl||null
+  };
+  p.viewVersion=null;
+}
+function fmtVer(v,i,total){
+  const d=new Date(v.at||Date.now());
+  const t=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  return (i+1)+'/'+total+' · '+(v.title||v.kind||'версия')+' · '+t;
+}
 
 let P=VW.loadProfile();
 $('#sph').innerHTML=VW.SPH_ORDER.map(k=>`<option value="${k}">${VW.SPH[k].n}</option>`).join('');
@@ -183,19 +228,42 @@ function renderChat(){
   box.innerHTML=p.messages.map(m=>`<div class="msg ${m.role}${m.pending?' pending':''}"><span class="who">${m.role==='user'?'Вы':'Ассистент'}</span>${esc(m.text)}</div>`).join('');
   box.scrollTop=box.scrollHeight;
 }
+function currentArtView(){
+  const p=proj();
+  if(p.viewVersion!=null && p.versions && p.versions[p.viewVersion]) return p.versions[p.viewVersion];
+  return p.artifact;
+}
+function renderVersions(){
+  const p=proj();
+  const bar=$('#verBar'), sel=$('#verSelect'), rest=$('#verRestore');
+  const vers=p.versions||[];
+  if(!p.artifact && !vers.length){ bar.hidden=true; return; }
+  bar.hidden=false;
+  const opts=[];
+  opts.push(`<option value="live"${p.viewVersion==null?' selected':''}>Текущая</option>`);
+  vers.slice().reverse().forEach((v,ri)=>{
+    const i=vers.length-1-ri;
+    opts.push(`<option value="${i}"${p.viewVersion===i?' selected':''}>${esc(fmtVer(v,i,vers.length))}</option>`);
+  });
+  sel.innerHTML=opts.join('');
+  rest.hidden=p.viewVersion==null;
+}
 function renderArtifact(){
-  const p=proj(); const a=p.artifact;
+  const p=proj(); const a=currentArtView();
+  renderVersions();
   if(!a){
     $('#artTitle').textContent='Артефакт';
     $('#artEmpty').hidden=false; $('#artEditor').hidden=true;
     $('#copyArt').hidden=$('#dlArt').hidden=$('#designArt').hidden=true;
     return;
   }
-  $('#artTitle').textContent=a.title||'Артефакт';
+  const hist=p.viewVersion!=null;
+  $('#artTitle').textContent=(a.title||'Артефакт')+(hist?' · архив':'');
   $('#artEmpty').hidden=true; $('#artEditor').hidden=false;
   $('#artEditor').textContent=a.text||'';
+  $('#artEditor').contentEditable=hist?'false':'true';
   $('#copyArt').hidden=false; $('#dlArt').hidden=false;
-  if(a.posterUrl){$('#designArt').hidden=false; $('#designArt').href=a.posterUrl;}
+  if(a.posterUrl && !hist){$('#designArt').hidden=false; $('#designArt').href=a.posterUrl;}
   else $('#designArt').hidden=true;
 }
 function loadProject(){
@@ -214,8 +282,22 @@ $('#plist').onclick=e=>{
 $('#newProj').onclick=()=>{
   const name=prompt('Название проекта','Новый проект'); if(!name) return;
   const id='p'+Math.random().toString(36).slice(2,8);
-  state.projects.push({id,name:name.trim(),knowledge:'',messages:[],artifact:null});
+  state.projects.push({id,name:name.trim(),knowledge:'',messages:[],artifact:null,versions:[]});
   state.activeId=id; save(); loadProject();
+};
+$('#verSelect').onchange=()=>{
+  const p=proj();
+  const v=$('#verSelect').value;
+  if(v==='live') p.viewVersion=null;
+  else p.viewVersion=+v;
+  save(); renderArtifact();
+};
+$('#verRestore').onclick=()=>{
+  const p=proj();
+  if(p.viewVersion==null||!p.versions||!p.versions[p.viewVersion]) return;
+  const old=p.versions[p.viewVersion];
+  pushArtifact({title:old.title,kind:old.kind,text:old.text,posterUrl:old.posterUrl});
+  p.viewVersion=null; save(); renderArtifact(); toast('Версия возвращена');
 };
 $('#knowledge').addEventListener('input',()=>{proj().knowledge=$('#knowledge').value; save();});
 $('#knowFile').onchange=async e=>{
@@ -226,14 +308,39 @@ $('#knowFile').onchange=async e=>{
   $('#knowledge').value=p.knowledge; save(); toast('Файл добавлен в знания');
   e.target.value='';
 };
-$('#clearChat').onclick=()=>{proj().messages=[]; save(); renderChat();};
-$('#artEditor').addEventListener('input',()=>{const p=proj(); if(p.artifact){p.artifact.text=$('#artEditor').innerText; save();}});
+$('#clearChat').onclick=()=>{proj().messages=[]; save(); renderChat(); renderProjects();};
+$('#exportChat').onclick=()=>{
+  const p=proj();
+  const lines=['# '+p.name,'','## Чат',''];
+  (p.messages||[]).filter(m=>!m.pending).forEach(m=>{
+    lines.push('### '+(m.role==='user'?'Вы':'Ассистент'));
+    lines.push(m.text||'');
+    lines.push('');
+  });
+  if(p.artifact&&p.artifact.text){
+    lines.push('## Артефакт: '+(p.artifact.title||''),'',p.artifact.text,'');
+  }
+  if((p.versions||[]).length){
+    lines.push('## Версии артефакта','');
+    p.versions.forEach((v,i)=>{ lines.push('### v'+(i+1)+' · '+(v.title||''),'',v.text,''); });
+  }
+  if(p.knowledge){ lines.push('## База знаний','',p.knowledge,''); }
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/markdown;charset=utf-8'}));
+  a.download=(p.name||'project').replace(/\s+/g,'-').slice(0,40)+'-visuall.md';
+  a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1500); toast('Чат экспортирован');
+};
+$('#artEditor').addEventListener('input',()=>{
+  const p=proj();
+  if(p.viewVersion!=null) return;
+  if(p.artifact){p.artifact.text=$('#artEditor').innerText; save();}
+});
 $('#copyArt').onclick=()=>{const t=$('#artEditor').innerText; navigator.clipboard?navigator.clipboard.writeText(t).then(()=>toast('Скопировано')):toast('Скопируйте вручную');};
 $('#dlArt').onclick=()=>{
-  const p=proj(); const t=(p.artifact&&p.artifact.text)||'';
+  const aView=currentArtView(); const t=(aView&&aView.text)||'';
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'}));
-  a.download=(p.artifact&&p.artifact.kind?p.artifact.kind:'artifact')+'-visuall.txt';
+  a.download=((aView&&aView.kind)||'artifact')+'-visuall.txt';
   a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1500); toast('Файл скачан');
 };
 
@@ -248,24 +355,29 @@ function setMode(kind, detail){
 }
 
 function helpText(){
-  return 'Я работаю на Claude API (если ключ подключён) или офлайн-шаблонах.\n\n• Чат и артефакты\n• Проекты с базой знаний\n• Скачивание файлов\n• Studio для постера\n\nПримеры: «напиши пост», «контент-план», «акция −20%», «ответы в директ».';
-}
-function withKnowledge(reply){
-  const k=(proj().knowledge||'').trim();
-  if(!k) return reply;
-  return reply+'\n\n— Учла заметки из базы знаний проекта (проверьте факты и цены).';
+  return 'Функции как у Claude — уже здесь:\n\n• Чат и артефакты справа\n• Версии артефакта (можно вернуть старую)\n• Экспорт чата в .md\n• Проекты + база знаний + файлы\n• Studio для постера\n\nПримеры: «пост», «сторис», «о себе», «улучши текст», «контент-план», «акция −20%».\n\nБез ключа Anthropic работаю на умных шаблонах; с ключом — через Claude API.';
 }
 function replyFor(intent, art){
   if(intent.intent==='help'||intent.intent==='help_projects') return helpText();
-  if(!art) return 'Не поняла задачу. Попробуйте: пост, план, акция, ответы, аудит или дизайн.';
-  const map={post:'Готовый пост — в артефакте справа. Можно править, копировать или открыть Studio.',
-    stories:'Текст для сторис — справа, по кадрам. Можно править и открыть Studio.',
-    plan:'Контент-план на 30 дней — в артефакте. Скачайте файлом и правьте под себя.',
+  if(!art){
+    if(intent.intent==='improve') return 'Сначала создайте артефакт (пост, сторис…), затем скажите «улучши» / «короче» / «разверни».';
+    return 'Не поняла задачу. Попробуйте: пост, сторис, план, акция, о себе, улучши, ответы, аудит или дизайн.';
+  }
+  const map={post:'Готовый пост — в артефакте справа. Можно править, копировать, листать версии или открыть Studio.',
+    stories:'Текст для сторис — справа, по кадрам.',
+    plan:'Контент-план на 30 дней — в артефакте.',
     promo:'Акция собрана: пост, сторис, заголовки и условия — справа.',
     replies:'Заготовки ответов клиентам — в артефакте.',
-    audit:'Чек-лист проверки рекламы — справа. Отметьте пункты у себя и исправьте слабые места.',
-    design:'Текст для постера готов. Нажмите Studio в артефакте, чтобы собрать макет.'};
-  return withKnowledge(map[art.kind]||'Готово — смотрите артефакт справа.');
+    audit:'Чек-лист проверки рекламы — справа.',
+    design:'Текст для постера готов. Нажмите Studio.',
+    bio:'Текст «О себе» / шапка — справа.',
+    hashtags:'Хэштеги готовы — справа.',
+    welcome:'Приветствие новому клиенту — справа.',
+    rewrite:'Правка сохранена как новая версия артефакта. Старую можно вернуть в списке «Версии».'};
+  let reply=map[art.kind]||'Готово — смотрите артефакт справа.';
+  if(art.text&&/— Из базы знаний проекта/.test(art.text))
+    reply+='\n\n— В артефакт добавлен фрагмент из базы знаний (проверьте факты).';
+  return reply;
 }
 
 function offlineSend(text){
@@ -278,8 +390,10 @@ function offlineSend(text){
   if(intent.intent==='help'||intent.intent==='help_projects'){
     p.messages.push({role:'bot',text:helpText()});
   } else {
-    art=VW.run(P,intent,{});
-    if(art) p.artifact=art;
+    snapCurrentArtifact();
+    const prev=(p.artifact&&p.artifact.text)||'';
+    art=VW.run(P,intent,{knowledge:p.knowledge||'', prevText:prev});
+    if(art) pushArtifact(art);
     p.messages.push({role:'bot',text:replyFor(intent,art)+note});
   }
   setMode('offline', claudeReady===false?'нет ключа':'шаблоны');
@@ -327,12 +441,12 @@ async function send(text){
       setMode('claude');
       p.messages.push({role:'bot',text:data.reply||'Готово.'});
       if(data.artifact && data.artifact.text){
-        p.artifact={
+        pushArtifact({
           title:data.artifact.title||'Артефакт',
           kind:data.artifact.kind||'doc',
           text:data.artifact.text,
           posterUrl:data.artifact.posterUrl||null
-        };
+        });
       }
     } else {
       offlineSend(text);

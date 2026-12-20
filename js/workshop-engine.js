@@ -192,6 +192,59 @@ function makeAudit(answers){
   const text='Оценка: '+yes+'/10\n'+verdict+'\n\n'+(fixes.length?'Что исправить:\n'+fixes.join('\n'):'Критичных дыр нет — публикуйте регулярно.');
   return {kind:'audit', title:'Разбор рекламы', text, score:yes};
 }
+function makeBio(P){
+  const {S,svc,price,ct,W,nm,priceLine,cap,low,shuf}=ctx(P);
+  const s=S(),ga=shuf(s.gains);
+  const who=nm()?(W('Меня зовут ','Мы — ')+nm()+'. '):'';
+  const text=who+W('Я','Мы')+' '+W(s.what,s.whatW)+'.\n\n✦ '+cap(ga[0])+'\n✦ '+cap(ga[1])+'\n✦ '+cap(ga[2])+'\n\n'+priceLine()+'\nЗапись: '+ct();
+  return {kind:'bio', title:'Текст «О себе» / шапка', text};
+}
+function makeHashtags(P){
+  const {S,svc}=ctx(P); const s=S();
+  const base=(s.tags||'').trim();
+  const extra=['#'+svc().replace(/\s+/g,'').slice(0,18),'#мастер','#запись','#рекомендую','#VISUALL'].filter(Boolean);
+  const text=(base?base+'\n\n':'')+'Дополнительно:\n'+extra.join(' ');
+  return {kind:'hashtags', title:'Хэштеги', text};
+}
+function makeWelcome(P){
+  const {svc,ct,W,nm,priceLine,cap}=ctx(P);
+  const text='Здравствуйте'+(nm()?', я '+nm():'')+'!\nРада вашему сообщению.\n\n'+cap(svc())+'.\n'+priceLine()+'\nНапишите удобный день — '+W('подберу','подберём')+' время.\n'+ct();
+  return {kind:'welcome', title:'Приветствие новому клиенту', text};
+}
+function stripKnowledgeTail(src){
+  return String(src||'').replace(/\n*·+\n*\n*— Из базы знаний проекта[\s\S]*$/,'');
+}
+function improveText(src, mode){
+  src=stripKnowledgeTail(src).trim(); if(!src) return null;
+  if(mode==='shorter'){
+    const lines=src.split(/\n+/).map(l=>l.trim()).filter(l=>l && !/^—\s/.test(l) && !/^✦/.test(l)?true:!!l);
+    const keep=lines.filter(l=>!/^········/.test(l)).slice(0,6);
+    return {kind:'rewrite', title:'Короче', text:keep.join('\n')};
+  }
+  if(mode==='longer'){
+    return {kind:'rewrite', title:'Развёрнутее', text:src+'\n\n— Что важно знать\n• Результат держится дольше при бережном уходе\n• Можно подобрать вариант под ваш ритм\n• Запись — в директ'};
+  }
+  if(mode==='cta'){
+    return {kind:'rewrite', title:'С усиленным призывом', text:src+'\n\n👉 Напишите «хочу» в директ — отвечу в течение дня и подберу время.'};
+  }
+  // polish: lead with benefit, keep body, add proof+cta if missing
+  const first=(src.split(/\n+/).find(l=>l.trim())||'').trim();
+  const lead=/^[А-ЯA-Z]/.test(first)?('Сильный вариант:\n'+first+'\n\n'):'';
+  let body=src;
+  if(!/отзыв|до\/после|доказат/i.test(src)) body+='\n\n— Доказательство\nДобавьте короткий отзыв или фото «до/после» — так доверяют быстрее.';
+  if(!/напишите|запись|директ|хочу/i.test(src)) body+='\n\nЗапись в директ — отвечу и подберу время.';
+  return {kind:'rewrite', title:'Улучшенный текст', text:lead+body};
+}
+function withKnowledgeBlock(art, knowledge){
+  if(!art||!art.text) return art;
+  const k=(knowledge||'').trim();
+  if(!k) return art;
+  if(/— Из базы знаний проекта/.test(art.text)) return art;
+  const snippet=k.slice(0,900);
+  return Object.assign({}, art, {
+    text:art.text+'\n\n············\n\n— Из базы знаний проекта (проверьте факты) —\n\n'+snippet
+  });
+}
 function detectIntent(msg){
   const t=(msg||'').toLowerCase();
   if(/план|контент.?план|на месяц|30 дн/.test(t)) return {intent:'plan', freq:/каждый день|7 раз|ежеднев/.test(t)?7:/5 раз|пять/.test(t)?5:3};
@@ -203,6 +256,13 @@ function detectIntent(msg){
     const m=t.match(/[−\-–]\s?\d+\s?%/)||t.match(/\d+\s?%/);
     return {intent:'promo', mech, offer:m?m[0].replace(/[–−]/g,'−'):''};
   }
+  if(/хэш|хеш|хешт|хэштег|hashtag|#\s*тег/.test(t)) return {intent:'hashtags'};
+  if(/приветств|welcome|перв(ое|ый) сообщ|шаблон привет/.test(t)) return {intent:'welcome'};
+  if(/о себе|знаком|bio|шапк(а|у) проф/.test(t)) return {intent:'bio'};
+  if(/короче|сократи|короткий вариант/.test(t)) return {intent:'improve', mode:'shorter'};
+  if(/длиннее|разверн|подробнее сделай/.test(t)) return {intent:'improve', mode:'longer'};
+  if(/призыв|cta|добавь.*напис/.test(t)) return {intent:'improve', mode:'cta'};
+  if(/улучш|перепиш|исправ|переделай|rewrite/.test(t)) return {intent:'improve', mode:'polish'};
   if(/ответ|директ|дорог|подумаю|отзыв клиент/.test(t)) return {intent:'replies'};
   if(/провер|аудит|разбор реклам|что не так/.test(t)) return {intent:'audit'};
   if(/постер|дизайн|макет|studio/.test(t)) return {intent:'design'};
@@ -211,20 +271,26 @@ function detectIntent(msg){
   if(/совет|полезн/.test(t)) return {intent:'post', goal:'tip'};
   if(/о себе|знаком/.test(t)) return {intent:'post', goal:'about'};
   if(/пост|напиши|текст|реклам/.test(t)) return {intent:'post', goal:'new'};
-  if(/проект|память|знан|файл/.test(t)) return {intent:'help_projects'};
+  if(/проект|память|знан|файл|верси|экспорт|скача(ть|й) чат/.test(t)) return {intent:'help_projects'};
   return {intent:'help'};
 }
 function run(P,intentObj,extra){
   extra=extra||{};
+  let art=null;
   switch(intentObj.intent){
-    case 'plan': return makePlan(P, intentObj.freq||3);
-    case 'promo': return makePromo(P, intentObj.mech, intentObj.offer||extra.offer, extra.until);
-    case 'replies': return makeReplies(P);
-    case 'audit': return makeAudit(extra.answers);
-    case 'post': return makePosts(P, intentObj.goal||'new', extra.gx||intentObj.gx||'');
-    case 'design': { const art=makePosts(P,'new',''); return {kind:'design', title:'Дизайн / Studio', text:'Откройте Studio — соберите постер с вашим текстом.\n\n'+art.text, posterUrl:art.posterUrl}; }
+    case 'plan': art=makePlan(P, intentObj.freq||3); break;
+    case 'promo': art=makePromo(P, intentObj.mech, intentObj.offer||extra.offer, extra.until); break;
+    case 'replies': art=makeReplies(P); break;
+    case 'audit': art=makeAudit(extra.answers); break;
+    case 'post': art=makePosts(P, intentObj.goal||'new', extra.gx||intentObj.gx||''); break;
+    case 'design': { const p=makePosts(P,'new',''); art={kind:'design', title:'Дизайн / Studio', text:'Откройте Studio — соберите постер с вашим текстом.\n\n'+p.text, posterUrl:p.posterUrl}; break; }
+    case 'bio': art=makeBio(P); break;
+    case 'hashtags': art=makeHashtags(P); break;
+    case 'welcome': art=makeWelcome(P); break;
+    case 'improve': art=improveText(extra.prevText||'', intentObj.mode||'polish'); break;
     default: return null;
   }
+  return withKnowledgeBlock(art, extra.knowledge);
 }
-global.VW={SPH,SPH_ORDER,MECH,QS,loadProfile,saveProfile,detectIntent,run,makePosts,makePlan,makePromo,makeReplies,makeAudit,ctx};
+global.VW={SPH,SPH_ORDER,MECH,QS,loadProfile,saveProfile,detectIntent,run,makePosts,makePlan,makePromo,makeReplies,makeAudit,makeBio,makeHashtags,makeWelcome,improveText,withKnowledgeBlock,ctx};
 })(typeof window!=='undefined'?window:globalThis);
