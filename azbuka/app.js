@@ -54,6 +54,7 @@ const readyNote = document.getElementById("ready-note");
 
 let index = 0;
 let touchX = null;
+let homeScroll = 0;
 
 function mediaUrl(id, ext) {
   return "media/" + id + "." + ext;
@@ -73,6 +74,7 @@ function showHome() {
   letterScreen.hidden = true;
   home.hidden = false;
   if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+  window.scrollTo(0, homeScroll);
 }
 
 function stopMedia() {
@@ -83,10 +85,13 @@ function stopMedia() {
 }
 
 function openLetter(nextIndex, historyMode) {
+  const leavingHome = !home.hidden;
+  if (leavingHome) homeScroll = window.scrollY;
   index = Math.max(0, Math.min(LETTERS.length - 1, nextIndex));
   const item = LETTERS[index];
   home.hidden = true;
   letterScreen.hidden = false;
+  if (leavingHome) window.scrollTo(0, 0);
   progress.textContent = (index + 1) + " из " + LETTERS.length;
   bigLetter.textContent = item.letter;
   wordEl.textContent = item.word;
