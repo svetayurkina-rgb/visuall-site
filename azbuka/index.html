@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1f4a32">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Азбука">
+  <meta name="description" content="Детская азбука: нажми букву, посмотри картинку и послушай слово.">
+  <title>Азбука</title>
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <div class="app">
+    <section id="home" class="screen" aria-label="Азбука">
+      <header class="top">
+        <p class="eyebrow">Для малышей</p>
+        <h1>Азбука</h1>
+        <p class="lead">Нажми букву — увидишь картинку и услышишь слово.</p>
+      </header>
+      <div id="grid" class="grid" role="list"></div>
+      <details class="parent">
+        <summary>Родителям: как поставить на экран айфона</summary>
+        <ol>
+          <li>Откройте эту страницу в Safari.</li>
+          <li>Нажмите «Поделиться».</li>
+          <li>Выберите «На экран Домой».</li>
+        </ol>
+        <p id="ready-note" class="ready-note"></p>
+      </details>
+    </section>
+
+    <section id="letter" class="screen letter-screen" hidden aria-live="polite">
+      <header class="letter-bar">
+        <button type="button" class="icon-btn" id="back" aria-label="Назад к азбуке">←</button>
+        <p id="progress" class="progress"></p>
+        <span class="bar-spacer" aria-hidden="true"></span>
+      </header>
+
+      <div class="stage" id="stage">
+        <img id="photo" class="photo" alt="">
+        <div id="fallback" class="fallback" hidden>
+          <span id="fallback-letter"></span>
+        </div>
+        <video id="video" class="video" controls playsinline webkit-playsinline preload="metadata" hidden></video>
+      </div>
+
+      <div class="caption">
+        <p id="big-letter" class="big-letter"></p>
+        <p id="word" class="word"></p>
+        <p id="hint" class="hint"></p>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="listen" id="listen">Слушать</button>
+        <div class="pager">
+          <button type="button" class="nav" id="prev" aria-label="Предыдущая буква">Назад</button>
+          <button type="button" class="nav next" id="next" aria-label="Следующая буква">Дальше</button>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
