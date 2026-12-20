@@ -1,4 +1,10 @@
 const PHOTOS = new Set(["a", "b", "v", "g", "d", "e", "yo", "zh", "ze", "i", "j", "ka", "l", "m", "n", "o", "p", "r", "s", "t", "u", "f", "h", "ts", "ch", "sh", "sch", "hard", "y", "soft", "eh", "yu", "ya"]);
+// Wide photos are enlarged inside the same frame so the letter stays fully visible.
+const LANDSCAPE_CROP = {
+  a: [468, 900],
+  eh: [528, 900],
+  yu: [498, 900]
+};
 const VIDEOS = new Set();
 
 const LETTERS = [
@@ -41,6 +47,8 @@ const home = document.getElementById("home");
 const letterScreen = document.getElementById("letter");
 const grid = document.getElementById("grid");
 const photo = document.getElementById("photo");
+const photoBg = document.getElementById("photo-bg");
+const stage = document.getElementById("stage");
 const video = document.getElementById("video");
 const fallback = document.getElementById("fallback");
 const fallbackLetter = document.getElementById("fallback-letter");
@@ -84,6 +92,30 @@ function stopMedia() {
   if (window.speechSynthesis) window.speechSynthesis.cancel();
 }
 
+function fitPhoto() {
+  stage.classList.remove("wide");
+  photo.style.width = "";
+  photo.style.height = "";
+  photo.style.left = "";
+  photo.style.top = "";
+  if (photo.hidden || !photo.naturalWidth) return;
+  const item = LETTERS[index];
+  const crop = item && LANDSCAPE_CROP[item.id];
+  if (!crop || photo.naturalWidth <= photo.naturalHeight) return;
+  const stageW = stage.clientWidth;
+  const stageH = stage.clientHeight;
+  if (!stageW || !stageH) return;
+  const left = crop[0];
+  const cropW = crop[1] - crop[0];
+  const scale = stageW / cropW;
+  const shownH = photo.naturalHeight * scale;
+  stage.classList.add("wide");
+  photo.style.width = (photo.naturalWidth * scale) + "px";
+  photo.style.height = shownH + "px";
+  photo.style.left = (-left * scale) + "px";
+  photo.style.top = Math.max(0, (stageH - shownH) / 2) + "px";
+}
+
 function openLetter(nextIndex, historyMode) {
   const leavingHome = !home.hidden;
   if (leavingHome) homeScroll = window.scrollY;
@@ -104,6 +136,14 @@ function openLetter(nextIndex, historyMode) {
   photo.hidden = true;
   photo.removeAttribute("src");
   photo.alt = "";
+  photo.onload = null;
+  stage.classList.remove("wide");
+  photo.style.width = "";
+  photo.style.height = "";
+  photo.style.left = "";
+  photo.style.top = "";
+  photoBg.hidden = true;
+  photoBg.removeAttribute("src");
   video.hidden = true;
   video.removeAttribute("poster");
   fallback.hidden = false;
@@ -112,10 +152,18 @@ function openLetter(nextIndex, historyMode) {
   const hasVideo = VIDEOS.has(item.id);
 
   if (hasPhoto) {
-    photo.src = mediaUrl(item.id, "jpg");
+    const src = mediaUrl(item.id, "jpg");
+    photo.onload = () => {
+      if (photo.getAttribute("src") !== src) return;
+      fitPhoto();
+    };
+    photoBg.src = src;
+    photoBg.hidden = false;
+    photo.src = src;
     photo.alt = item.letter + ", " + item.word;
     photo.hidden = false;
     fallback.hidden = true;
+    if (photo.complete) fitPhoto();
   } else {
     hint.textContent = "Картинка для этой буквы ещё не добавлена";
   }
@@ -179,11 +227,15 @@ window.addEventListener("popstate", () => {
   else showHome();
 });
 
-document.getElementById("stage").addEventListener("touchstart", (event) => {
+window.addEventListener("resize", () => {
+  if (!letterScreen.hidden) fitPhoto();
+});
+
+stage.addEventListener("touchstart", (event) => {
   touchX = event.changedTouches[0].clientX;
 }, { passive: true });
 
-document.getElementById("stage").addEventListener("touchend", (event) => {
+stage.addEventListener("touchend", (event) => {
   if (touchX == null) return;
   const dx = event.changedTouches[0].clientX - touchX;
   touchX = null;
