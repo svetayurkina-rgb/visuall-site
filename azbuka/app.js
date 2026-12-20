@@ -1,4 +1,4 @@
-const PHOTOS = new Set(["yo", "zh", "ze", "i", "j", "ka", "l", "m", "n", "o", "p", "r", "s"]);
+const PHOTOS = new Set(["yo", "zh", "ze", "i", "j", "ka", "l", "m", "n", "o", "p", "r", "s", "t", "u", "f", "h", "ts", "ch", "sh", "sch", "soft"]);
 const VIDEOS = new Set();
 
 const LETTERS = [
@@ -21,14 +21,14 @@ const LETTERS = [
   { id: "p", letter: "П", word: "Пингвин", say: "Пингвин. Буква Пэ." },
   { id: "r", letter: "Р", word: "Рыба", say: "Рыба. Буква Эр." },
   { id: "s", letter: "С", word: "Сыр", say: "Сыр. Буква Эс." },
-  { id: "t", letter: "Т", word: "Торт", say: "Торт. Буква Тэ." },
+  { id: "t", letter: "Т", word: "Тигр", say: "Тигр. Буква Тэ." },
   { id: "u", letter: "У", word: "Утка", say: "Утка. Буква У." },
-  { id: "f", letter: "Ф", word: "Флаг", say: "Флаг. Буква Эф." },
+  { id: "f", letter: "Ф", word: "Фламинго", say: "Фламинго. Буква Эф." },
   { id: "h", letter: "Х", word: "Хлеб", say: "Хлеб. Буква Ха." },
-  { id: "ts", letter: "Ц", word: "Цветок", say: "Цветок. Буква Цэ." },
-  { id: "ch", letter: "Ч", word: "Чайник", say: "Чайник. Буква Че." },
-  { id: "sh", letter: "Ш", word: "Шар", say: "Шар. Буква Ша." },
-  { id: "sch", letter: "Щ", word: "Щука", say: "Щука. Буква Ща." },
+  { id: "ts", letter: "Ц", word: "Цыплёнок", say: "Цыплёнок. Буква Цэ." },
+  { id: "ch", letter: "Ч", word: "Черепаха", say: "Черепаха. Буква Че." },
+  { id: "sh", letter: "Ш", word: "Шоколад", say: "Шоколад. Буква Ша." },
+  { id: "sch", letter: "Щ", word: "Щенок", say: "Щенок. Буква Ща." },
   { id: "hard", letter: "Ъ", word: "Твёрдый знак", say: "Твёрдый знак. Он есть в слове подъезд." },
   { id: "y", letter: "Ы", word: "Мышка", say: "Буква Ы. Как в слове мышка." },
   { id: "soft", letter: "Ь", word: "Мягкий знак", say: "Мягкий знак. Он есть в слове письмо." },
