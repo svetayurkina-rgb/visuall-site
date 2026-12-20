@@ -1,4 +1,4 @@
-const PHOTOS = new Set(["a", "b", "v", "g", "d", "e", "yo", "zh", "ze", "i", "j", "ka", "l", "m", "n", "o", "p", "r", "s", "t", "u", "f", "h", "ts", "ch", "sh", "sch", "hard", "y", "soft", "yu", "ya"]);
+const PHOTOS = new Set(["a", "b", "v", "g", "d", "e", "yo", "zh", "ze", "i", "j", "ka", "l", "m", "n", "o", "p", "r", "s", "t", "u", "f", "h", "ts", "ch", "sh", "sch", "hard", "y", "soft", "eh", "yu", "ya"]);
 const VIDEOS = new Set();
 
 const LETTERS = [
@@ -201,9 +201,11 @@ const startIndex = LETTERS.findIndex((item) => item.id === startId);
 if (startIndex >= 0) openLetter(startIndex, "none");
 
 const ready = LETTERS.filter((item) => PHOTOS.has(item.id)).map((item) => item.letter);
-readyNote.textContent = ready.length
-  ? "Сейчас в азбуке есть картинки: " + ready.join(", ") + ". Остальные буквы уже можно открыть."
-  : "Картинки букв ещё не добавлены.";
+readyNote.textContent = ready.length === LETTERS.length
+  ? "Картинки есть у всех букв."
+  : ready.length
+    ? "Сейчас в азбуке есть картинки: " + ready.join(", ") + ". Остальные буквы уже можно открыть."
+    : "Картинки букв ещё не добавлены.";
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {

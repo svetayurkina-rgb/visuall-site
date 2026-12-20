@@ -1,4 +1,4 @@
-const CACHE = "azbuka-v7";
+const CACHE = "azbuka-v8";
 const SHELL = [
   "./",
   "./index.html",
@@ -38,6 +38,7 @@ const SHELL = [
   "./media/soft.jpg",
   "./media/hard.jpg",
   "./media/y.jpg",
+  "./media/eh.jpg",
   "./media/yu.jpg",
   "./media/ya.jpg"
 ];
