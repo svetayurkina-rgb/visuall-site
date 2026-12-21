@@ -1,4 +1,4 @@
-const CACHE = "azbuka-v13";
+const CACHE = "azbuka-v16";
 const SHELL = [
   "./",
   "./index.html",
