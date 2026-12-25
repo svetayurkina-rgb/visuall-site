@@ -1,3 +1,19 @@
+@font-face {
+  font-family: "Nunito";
+  src: url("fonts/nunito-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Nunito";
+  src: url("fonts/nunito-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --bg: #163526;
   --bg-2: #214833;
@@ -18,7 +34,8 @@ html, body {
   min-height: 100%;
   background: var(--bg);
   color: var(--cream);
-  font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  font-family: "Nunito", ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
+  font-weight: 600;
 }
 
 body {
@@ -47,7 +64,7 @@ button, summary { font: inherit; }
 .eyebrow {
   margin: 0 0 6px;
   color: var(--gold);
-  letter-spacing: .16em;
+  letter-spacing: .12em;
   text-transform: uppercase;
   font-size: 12px;
   font-weight: 700;
@@ -57,7 +74,8 @@ h1 {
   margin: 0;
   font-size: 44px;
   line-height: 1;
-  letter-spacing: -.03em;
+  letter-spacing: 0;
+  font-weight: 700;
 }
 
 .lead {
@@ -101,7 +119,7 @@ summary:focus-visible {
   place-items: center;
   min-height: 78px;
   font-size: 34px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .card img {
@@ -126,7 +144,7 @@ summary:focus-visible {
   border-radius: 999px;
   background: rgba(255, 246, 228, .94);
   color: var(--ink);
-  font-weight: 800;
+  font-weight: 700;
   font-size: 16px;
   display: grid;
   place-items: center;
@@ -221,7 +239,7 @@ summary:focus-visible {
 
 .fallback span {
   font-size: 120px;
-  font-weight: 800;
+  font-weight: 700;
   color: #fff6e4;
   line-height: 1;
 }
@@ -230,16 +248,18 @@ summary:focus-visible {
 
 .big-letter {
   margin: 0;
-  font-size: 52px;
-  line-height: .9;
-  font-weight: 800;
+  font-size: 56px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: .01em;
   color: var(--gold);
+  text-shadow: 0 1px 0 rgba(72, 42, 8, .18);
 }
 
 .word {
   margin: 6px 0 0;
   font-size: 28px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .hint {
@@ -258,7 +278,7 @@ summary:focus-visible {
   border: 0;
   border-radius: 18px;
   cursor: pointer;
-  font-weight: 800;
+  font-weight: 700;
   font-size: 18px;
 }
 

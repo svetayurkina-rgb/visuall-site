@@ -1,9 +1,11 @@
-const CACHE = "azbuka-v16";
+const CACHE = "azbuka-v17";
 const SHELL = [
   "./",
   "./index.html",
   "./app.css",
   "./app.js",
+  "./fonts/nunito-600.woff2",
+  "./fonts/nunito-700.woff2",
   "./manifest.webmanifest",
   "./apple-touch-icon.png",
   "./icon-192.png",
