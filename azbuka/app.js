@@ -2,45 +2,46 @@ const PHOTOS = new Set(["a", "b", "v", "g", "d", "e", "yo", "zh", "ze", "i", "j"
 const VIDEOS = new Set();
 
 const LETTERS = [
-  { id: "a", letter: "А", word: "Арбуз", say: "Арбуз. Буква А." },
-  { id: "b", letter: "Б", word: "Банан", say: "Банан. Буква Бэ." },
-  { id: "v", letter: "В", word: "Вишня", say: "Вишня. Буква Вэ." },
-  { id: "g", letter: "Г", word: "Гриб", say: "Гриб. Буква Гэ." },
-  { id: "d", letter: "Д", word: "Дом", say: "Дом. Буква Дэ." },
-  { id: "e", letter: "Е", word: "Ель", say: "Ель. Буква Е." },
-  { id: "yo", letter: "Ё", word: "Ёжик", say: "Ёжик. Буква Ё." },
-  { id: "zh", letter: "Ж", word: "Жираф", say: "Жираф. Буква Жэ." },
-  { id: "ze", letter: "З", word: "Заяц", say: "Заяц. Буква Зэ." },
-  { id: "i", letter: "И", word: "Игла", say: "Игла. Буква И." },
-  { id: "j", letter: "Й", word: "Йогурт", say: "Йогурт. Буква И краткое." },
-  { id: "ka", letter: "К", word: "Кукуруза", say: "Кукуруза. Буква Ка." },
-  { id: "l", letter: "Л", word: "Лимон", say: "Лимон. Буква Эль." },
-  { id: "m", letter: "М", word: "Мандарин", say: "Мандарин. Буква Эм." },
-  { id: "n", letter: "Н", word: "Ножницы", say: "Ножницы. Буква Эн." },
-  { id: "o", letter: "О", word: "Осьминог", say: "Осьминог. Буква О." },
-  { id: "p", letter: "П", word: "Пингвин", say: "Пингвин. Буква Пэ." },
-  { id: "r", letter: "Р", word: "Рыба", say: "Рыба. Буква Эр." },
-  { id: "s", letter: "С", word: "Сыр", say: "Сыр. Буква Эс." },
-  { id: "t", letter: "Т", word: "Тигр", say: "Тигр. Буква Тэ." },
-  { id: "u", letter: "У", word: "Утка", say: "Утка. Буква У." },
-  { id: "f", letter: "Ф", word: "Фламинго", say: "Фламинго. Буква Эф." },
-  { id: "h", letter: "Х", word: "Хлеб", say: "Хлеб. Буква Ха." },
-  { id: "ts", letter: "Ц", word: "Цыплёнок", say: "Цыплёнок. Буква Цэ." },
-  { id: "ch", letter: "Ч", word: "Черепаха", say: "Черепаха. Буква Че." },
-  { id: "sh", letter: "Ш", word: "Шоколад", say: "Шоколад. Буква Ша." },
-  { id: "sch", letter: "Щ", word: "Щенок", say: "Щенок. Буква Ща." },
-  { id: "hard", letter: "Ъ", word: "Твёрдый знак", say: "Твёрдый знак. Он есть в слове подъезд." },
-  { id: "y", letter: "Ы", word: "Мышка", say: "Буква Ы. Как в слове мышка." },
-  { id: "soft", letter: "Ь", word: "Мягкий знак", say: "Мягкий знак. Он есть в слове письмо." },
-  { id: "eh", letter: "Э", word: "Эскимо", say: "Эскимо. Буква Э." },
-  { id: "yu", letter: "Ю", word: "Юла", say: "Юла. Буква Ю." },
-  { id: "ya", letter: "Я", word: "Яблоко", say: "Яблоко. Буква Я." }
+  { id: "a", letter: "А", word: "Арбуз", say: "Это арбуз. Буква А." },
+  { id: "b", letter: "Б", word: "Банан", say: "Это банан. Буква Бэ." },
+  { id: "v", letter: "В", word: "Вишня", say: "Это вишня. Буква Вэ." },
+  { id: "g", letter: "Г", word: "Гриб", say: "Это гриб. Буква Гэ." },
+  { id: "d", letter: "Д", word: "Дом", say: "Это дом. Буква Дэ." },
+  { id: "e", letter: "Е", word: "Ель", say: "Это ель. Буква Е." },
+  { id: "yo", letter: "Ё", word: "Ёжик", say: "Это ёжик. Буква Ё." },
+  { id: "zh", letter: "Ж", word: "Жираф", say: "Это жираф. Буква Жэ." },
+  { id: "ze", letter: "З", word: "Заяц", say: "Это заяц. Буква Зэ." },
+  { id: "i", letter: "И", word: "Игла", say: "Это игла. Буква И." },
+  { id: "j", letter: "Й", word: "Йогурт", say: "Это йогурт. Буква И краткое." },
+  { id: "ka", letter: "К", word: "Кукуруза", say: "Это кукуруза. Буква Ка." },
+  { id: "l", letter: "Л", word: "Лимон", say: "Это лимон. Буква Эль." },
+  { id: "m", letter: "М", word: "Мандарин", say: "Это мандарин. Буква Эм." },
+  { id: "n", letter: "Н", word: "Ножницы", say: "Это ножницы. Буква Эн." },
+  { id: "o", letter: "О", word: "Осьминог", say: "Это осьминог. Буква О." },
+  { id: "p", letter: "П", word: "Пингвин", say: "Это пингвин. Буква Пэ." },
+  { id: "r", letter: "Р", word: "Рыба", say: "Это рыба. Буква Эр." },
+  { id: "s", letter: "С", word: "Сыр", say: "Это сыр. Буква Эс." },
+  { id: "t", letter: "Т", word: "Тигр", say: "Это тигр. Буква Тэ." },
+  { id: "u", letter: "У", word: "Утка", say: "Это утка. Буква У." },
+  { id: "f", letter: "Ф", word: "Фламинго", say: "Это фламинго. Буква Эф." },
+  { id: "h", letter: "Х", word: "Хлеб", say: "Это хлеб. Буква Ха." },
+  { id: "ts", letter: "Ц", word: "Цыплёнок", say: "Это цыплёнок. Буква Цэ." },
+  { id: "ch", letter: "Ч", word: "Черепаха", say: "Это черепаха. Буква Че." },
+  { id: "sh", letter: "Ш", word: "Шоколад", say: "Это шоколад. Буква Ша." },
+  { id: "sch", letter: "Щ", word: "Щенок", say: "Это щенок. Буква Ща." },
+  { id: "hard", letter: "Ъ", word: "Твёрдый знак", say: "Это твёрдый знак. Он есть в слове подъезд." },
+  { id: "y", letter: "Ы", word: "Мышка", say: "Это буква Ы. Как в слове мышка." },
+  { id: "soft", letter: "Ь", word: "Мягкий знак", say: "Это мягкий знак. Он есть в слове письмо." },
+  { id: "eh", letter: "Э", word: "Эскимо", say: "Это эскимо. Буква Э." },
+  { id: "yu", letter: "Ю", word: "Юла", say: "Это юла. Буква Ю." },
+  { id: "ya", letter: "Я", word: "Яблоко", say: "Это яблоко. Буква Я." }
 ];
 
 const home = document.getElementById("home");
 const letterScreen = document.getElementById("letter");
 const grid = document.getElementById("grid");
 const photo = document.getElementById("photo");
+const stage = document.getElementById("stage");
 const video = document.getElementById("video");
 const fallback = document.getElementById("fallback");
 const fallbackLetter = document.getElementById("fallback-letter");
@@ -60,13 +61,50 @@ function mediaUrl(id, ext) {
   return "media/" + id + "." + ext;
 }
 
+let russianVoice = null;
+let speakTimer = 0;
+
+function voiceScore(voice) {
+  const name = (voice.name || "").toLowerCase();
+  const lang = (voice.lang || "").toLowerCase();
+  if (!lang.startsWith("ru")) return -1;
+  let score = 10;
+  if (name.includes("milena") || name.includes("милена")) score += 50;
+  else if (name.includes("katya") || name.includes("катя")) score += 46;
+  else if (name.includes("irina") || name.includes("ирина")) score += 42;
+  else if (name.includes("alena") || name.includes("алёна") || name.includes("алена")) score += 40;
+  else if (name.includes("yuri") || name.includes("юрий")) score += 28;
+  if (name.includes("premium") || name.includes("enhanced") || name.includes("neural") || name.includes("natural")) score += 18;
+  if (name.includes("compact") || name.includes("espeak") || name.includes("robot")) score -= 16;
+  if (voice.localService) score += 4;
+  return score;
+}
+
+function refreshVoice() {
+  if (!window.speechSynthesis) return;
+  const voices = window.speechSynthesis.getVoices().filter((voice) => voiceScore(voice) >= 0);
+  voices.sort((a, b) => voiceScore(b) - voiceScore(a));
+  russianVoice = voices[0] || null;
+}
+
 function speak(text) {
   if (!window.speechSynthesis) return;
+  window.clearTimeout(speakTimer);
   window.speechSynthesis.cancel();
+  refreshVoice();
   const utter = new SpeechSynthesisUtterance(text);
-  utter.lang = "ru-RU";
-  utter.rate = 0.9;
-  window.speechSynthesis.speak(utter);
+  if (russianVoice) {
+    utter.voice = russianVoice;
+    utter.lang = russianVoice.lang || "ru-RU";
+  } else {
+    utter.lang = "ru-RU";
+  }
+  utter.rate = 0.82;
+  utter.pitch = 1.06;
+  utter.volume = 0.94;
+  speakTimer = window.setTimeout(() => {
+    window.speechSynthesis.speak(utter);
+  }, 40);
 }
 
 function showHome() {
@@ -81,6 +119,7 @@ function stopMedia() {
   video.pause();
   video.removeAttribute("src");
   video.load();
+  window.clearTimeout(speakTimer);
   if (window.speechSynthesis) window.speechSynthesis.cancel();
 }
 
@@ -179,11 +218,11 @@ window.addEventListener("popstate", () => {
   else showHome();
 });
 
-document.getElementById("stage").addEventListener("touchstart", (event) => {
+stage.addEventListener("touchstart", (event) => {
   touchX = event.changedTouches[0].clientX;
 }, { passive: true });
 
-document.getElementById("stage").addEventListener("touchend", (event) => {
+stage.addEventListener("touchend", (event) => {
   if (touchX == null) return;
   const dx = event.changedTouches[0].clientX - touchX;
   touchX = null;
@@ -198,6 +237,11 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "ArrowLeft" && index > 0) openLetter(index - 1, "replace");
   if (event.key === "Escape") showHome();
 });
+
+if (window.speechSynthesis) {
+  refreshVoice();
+  window.speechSynthesis.addEventListener("voiceschanged", refreshVoice);
+}
 
 renderGrid();
 
